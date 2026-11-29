@@ -21,7 +21,7 @@
         }
     </script>
 </head>
-<body class="bg-page p-4 pb-28">
+<body class="bg-page p-4 pb-20">
   <div id="hero" class="relative bg-cover bg-center rounded-xl flex items-center justify-center transition-all duration-100" style="background-image: url('hero.jpg'); height: 320px;">
     <select id="language-select" class="absolute top-3 right-3 bg-white/90 text-brand font-bold border border-line rounded-lg px-2 py-1">
        <option value="es">Español</option> 
@@ -161,11 +161,13 @@
         <p>Total Profit / Ganancia Total: $<span id="total-profit">0.00</span></p>
     </section>
 
-    <nav class="fixed bottom-0 left-0 right-0 z-10 bg-white border-t border-line flex justify-around pt-2 pb-4">
+    <nav class="fixed bottom-0 left-0 right-0 z-10 bg-white border-t border-line pt-2 pb-4">
+    <div class="max-w-xl mx-auto flex justify-around">
         <button data-show="appointments" class="flex flex-col items-center text-xs font-bold text-gray-400"><span class="text-2xl">📅</span><span data-text="appointments">Appointments / Citas</span></button>
         <button data-show="clients" class="flex flex-col items-center text-xs font-bold text-gray-400"><span class="text-2xl">👤</span><span data-text="clients">Clients / Clientes</span></button>
         <button data-show="money" class="flex flex-col items-center text-xs font-bold text-gray-400"><span class="text-2xl">💰</span><span data-text="money">Money / Dinero</span></button>
         <button data-show="stock" class="flex flex-col items-center text-xs font-bold text-gray-400"><span class="text-2xl">📦</span><span data-text="stock">Stock / Inventario</span></button>
+    </div>
     </nav>
 
 
