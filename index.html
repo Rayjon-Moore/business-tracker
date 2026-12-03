@@ -730,8 +730,8 @@
 
                 newAppointmentItem.appendChild(editButton);
 
-                const isTodayOrPost = new Date(line.date + "T00:00").getTime() <= today.getTime();
-                if (isTodayOrPost) {
+                const isTodayOrPast = new Date(line.date + "T00:00").getTime() <= today.getTime();
+                if (isTodayOrPast) {
                     const doneButton = document.createElement("button");
                     doneButton.textContent = t("done");
                     if (line.done) {
@@ -1180,7 +1180,7 @@
             plusButton.className = "w-9 h-9 rounded-lg border border-line bg-white text-brand font-bold";
             plusButton.addEventListener("click", function () {
                 item.quantity = item.quantity + 1;
-                localStorage.setItem("stock", JSON.stringfy(stockItems));
+                localStorage.setItem("stock", JSON.stringify(stockItems));
                 showStock();
             });
             newStockItem.appendChild(plusButton);
