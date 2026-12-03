@@ -807,14 +807,14 @@
                     time.className = "text-[10px] font-normal text-center rounded bg-accent/10 text-accent";
                     if (appointment.done) {
                         time.className = "text-[10px] font-normal text-center rounded bg-gray-100 text-gray-400 line-through";
+                            if (appointment.price > 0) {
+                                monthMoney += appointment.price;
+                            } else {
+                                appointment.services.forEach(function (name) {
+                                    monthMoney += priceOf(name);
+                                })
+                            }        
                     }
-                    if (appointment.price > 0) {
-                        monthMoney += appointment.price;
-                    } else {
-                        appointment.services.forEach(function (name) {
-                            monthMoney += priceOf(name);
-                        })
-                    }        
                /*     appointment.services.forEach(function (name) {
                         monthMoney += priceOf(name);
                     })
