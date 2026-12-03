@@ -108,15 +108,15 @@
 
 
     <section data-page="stock" class="bg-surface rounded-xl shadow-md p-6 mb-6 max-w-xl mx-auto">
-        <h2>Stock / Inventario</h2>
+        <h2 data-text="stock">Stock / Inventario</h2>
         <form class="flex flex-col gap-4">
-            <label for="stock-name">Item / Artículo:</label>
+            <label for="stock-name" data-text="item">Item / Artículo:</label>
             <input type="text" id="stock-name" class="w-full border border-line rounded-lg p-3">
 
-            <label for="stock-quantity">Quantity / Cantidad:</label>
+            <label for="stock-quantity" data-text="quantity">Quantity / Cantidad:</label>
             <input type="number" id="stock-quantity" min="0" class="w-full border border-line rounded-lg p-3">
 
-            <button id="add-stock-button" class="w-full bg-brand text-white font-bold py-3 px-4 rounded-lg hover:opacity-90">Add item / Agregar artículo</button>
+            <button id="add-stock-button" data-text="addItem" class="w-full bg-brand text-white font-bold py-3 px-4 rounded-lg hover:opacity-90">Add item / Agregar artículo</button>
             <p id="stock-error" class="text-red-600"></p>
         </form>
         <ul id="stock-list"></ul>
@@ -211,6 +211,12 @@
                 monthTotal: "Month total",
                 money: "Money",
                 stock: "Stock",
+                item: "Item",
+                quantity: "Quantity",
+                addItem: "Add item",
+                lowStock: "Low stock",
+                deleteStockQuestion: "Delete this item?",
+                stockNameError: "Please enter an item name",
                 bookThisDay: "Book this day",
                 remind: "Remind",
                 done: "Done",
@@ -257,6 +263,12 @@
                 monthTotal: "Total del mes",
                 money: "Dinero",
                 stock: "Inventario",
+                item: "Artículo",
+                quantity: "Cantidad",
+                addItem: "Agregar artículo",
+                lowStock: "¡Inventario bajo!",
+                deleteStockQuestion: "¿Eliminar este artículo?",
+                stockNameError: "Por favor, ingresa el nombre del artículo.",
                 bookThisDay: "Agendar este día",
                 remind: "Recordar",
                 done: "Terminada",
@@ -718,8 +730,8 @@
 
                 newAppointmentItem.appendChild(editButton);
 
-                const isToday = new Date(line.date + "T00:00").getTime() === today.getTime();
-                if (isToday) {
+                const isTodayOrPost = new Date(line.date + "T00:00").getTime() <= today.getTime();
+                if (isTodayOrPost) {
                     const doneButton = document.createElement("button");
                     doneButton.textContent = t("done");
                     if (line.done) {
@@ -1145,20 +1157,40 @@
             stockList.textContent = "";
         
         stockItems.forEach(function (item) {
+            
             const newStockItem = document.createElement("li");
-            newStockItem.textContent = item.name + " - " + item.quantity;
-            newStockItem.className = "flex justify-between items-center py-2 border-b border-line";
+            newStockItem.className = "flex items-center gap-2 py-2 border-b border-line";
+            const nameSpan = document.createElement("span");
+            nameSpan.textContent = item.name;
             if (item.quantity < lowStockThreshold) {
-                newStockItem.textContent += " ⚠️ Low stock! / ¡Inventario bajo!";
-                newStockItem.style.color = "red";
+                const warning = document.createElement("span");
+                warning.textContent = "⚠️ " + t("lowStock");
+                warning.className = "block text-sm text-red-700";
+                nameSpan.appendChild(warning);
             }
+            newStockItem.appendChild(nameSpan);
 
+            const quantitySpan = document.createElement("span");
+            quantitySpan.textContent = item.quantity;
+            quantitySpan.className = "ml-auto font-bold";
+            newStockItem.appendChild(quantitySpan);
+
+            const plusButton = document.createElement("button");
+            plusButton.textContent = "+";
+            plusButton.className = "w-9 h-9 rounded-lg border border-line bg-white text-brand font-bold";
+            plusButton.addEventListener("click", function () {
+                item.quantity = item.quantity + 1;
+                localStorage.setItem("stock", JSON.stringfy(stockItems));
+                showStock();
+            });
+            newStockItem.appendChild(plusButton);
+            
             const deleteButton = document.createElement("button");
-            deleteButton.textContent = "Delete / Eliminar";
+            deleteButton.textContent = t("delete");
             deleteButton.className = "bg-white text-red-700 border border-line font-bold py-2 px-3 rounded-lg hover:opacity-90";
 
             deleteButton.addEventListener("click", function() {
-                if (confirm("Delete this stock item? / ¿Eliminar este artículo de inventario?")) {
+                if (confirm(t("deleteStockQuestion"))) {
 
                     const index = stockItems.indexOf(item);
                     stockItems.splice(index, 1);
@@ -1191,7 +1223,7 @@
 
                 stockError.textContent = "";
             }   else {
-                stockError.textContent = "Please enter an item name. / Por favor, ingresa el nombre del artículo.";
+                stockError.textContent = t("stockNameError");
             }
         });
 
