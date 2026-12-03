@@ -122,6 +122,27 @@
         <ul id="stock-list"></ul>
     </section>
 
+    <section data-page="services" class="bg-surface rounded-xl shadow-md p-6 mb-6 max-w-xl mx-auto">
+        <h2 data-text="services">Services / Servicios</h2>
+        <form class="flex flex-col gap-4">
+            <label for="new-service-name" data-text="serviceName">Service name / Nombre del servicio:</label>
+            <input type="text" id="new-service-name" class="w-full border border-line rounded-lg p-3">
+
+            <label for="new-service-price" data-text="servicePrice">Price / Precio:</label>
+            <input type="number" id="new-service-price" min="0" step="0.01" class="w-full border border-line rounded-lg p-3">
+
+            <label for="new-service-duration" data-text="duration">Duration (minutes) / Duración (minutos):</label>
+            <input type="number" id="new-service-duration" min="0" step="5" class="w-full border border-line rounded-lg p-3">
+
+            <label for="new-service-category" data-text="category">Category / Categoría:</label>
+            <select id="new-service-category" class="w-full border border-line rounded-lg p-3"></select>
+
+            <button id="save-service-button" data-text="addService" class="w-full bg-brand text-white font-bold py-3 px-4 rounded-lg hover:opacity-90">Add service / Agregar servicio</button>
+            <p id="service-error" class="text-red-600"></p>
+        </form>
+        <ul id="my-service-list" class="mt-6"></ul>
+    </section>
+
     <section data-page="money" class="bg-surface rounded-xl shadow-md p-6 mb-6 max-w-xl mx-auto">
         <h2>Money / Dinero</h2>
         <form class="flex flex-col gap-4">
@@ -167,6 +188,7 @@
         <button data-show="clients" class="flex flex-col items-center text-xs font-bold text-gray-400"><span class="text-2xl">👤</span><span data-text="clients">Clients / Clientes</span></button>
         <button data-show="money" class="flex flex-col items-center text-xs font-bold text-gray-400"><span class="text-2xl">💰</span><span data-text="money">Money / Dinero</span></button>
         <button data-show="stock" class="flex flex-col items-center text-xs font-bold text-gray-400"><span class="text-2xl">📦</span><span data-text="stock">Stock / Inventario</span></button>
+        <button data-show="services" class="flex flex-col items-center text-xs font-bold text-gray-400"><span class="text-2xl">💅</span><span data-text="services">Services / Servicios</span></button>
     </div>
     </nav>
 
@@ -211,6 +233,14 @@
                 monthTotal: "Month total",
                 money: "Money",
                 stock: "Stock",
+                services: "Services",
+                serviceName: "Service name",
+                servicePrice: "Price",
+                duration: "Duration (minutes)",
+                category: "Category",
+                addService: "Add service",
+                serviceError: "Please fill in name, price and duration.",
+                deleteServiceQuestion: "Delete this service?",
                 item: "Item",
                 quantity: "Quantity",
                 addItem: "Add item",
@@ -263,6 +293,14 @@
                 monthTotal: "Total del mes",
                 money: "Dinero",
                 stock: "Inventario",
+                services: "Servicios",
+                serviceName: "Nombre del servicio",
+                servicePrice: "Precio",
+                duration: "Duración (minutos)",
+                category: "Categoría",
+                addService: "Agregar servicio",
+                serviceError: "Por favor, completa nombre, precio y duración.",
+                deleteServiceQuestion: "¿Eliminar este servicio?",
                 item: "Artículo",
                 quantity: "Cantidad",
                 addItem: "Agregar artículo",
@@ -346,6 +384,10 @@
         ];
 
         const categories = ["General", "Waxing / Depilación", "Hair / Cabello"];
+        const myServices = JSON.parse(localStorage.getItem("myServices")) || [];
+        myServices.forEach(function (service) {
+            services.push(service);
+        });
 
         function priceOf(name) {
             const chosenService = services.find(function (item) {
@@ -1170,9 +1212,21 @@
             }
             newStockItem.appendChild(nameSpan);
 
+            const minusButton = document.createElement("button");
+            minusButton.textContent = "-";
+            minusButton.className = "ml-auto w-9 h-9 rounded-lg border border-line bg-white text-brand font-bold";
+            minusButton.addEventListener("click", function () {
+                if (item.quantity > 0) {
+                    item.quantity = item.quantity - 1;
+                    localStorage.setItem("stock", JSON.stringify(stockItems));
+                    showStock();
+            }
+            });
+            newStockItem.appendChild(minusButton);
+
             const quantitySpan = document.createElement("span");
             quantitySpan.textContent = item.quantity;
-            quantitySpan.className = "ml-auto font-bold";
+            quantitySpan.className = "w-8 text-center font-bold";
             newStockItem.appendChild(quantitySpan);
 
             const plusButton = document.createElement("button");
@@ -1367,6 +1421,74 @@
 
             moneyDescriptionInput.value = serviceSelect.value;
             moneyAmountInput.value = price || "";
+        });
+
+        // ----- My services -----
+        const newServiceCategorySelect = document.getElementById("new-service-category");
+        const newServiceNameInput = document.getElementById("new-service-name");
+        const newServicePriceInput = document.getElementById("new-service-price");
+        const newServiceDurationInput = document.getElementById("new-service-duration");
+        const saveServiceButton = document.getElementById("save-service-button");
+        const serviceError = document.getElementById("service-error");
+        const myServiceList = document.getElementById("my-service-list");
+
+        categories.forEach(function (category) {
+            const option = document.createElement("option");
+            option.value = category;
+            option.textContent = localName(category);
+            newServiceCategorySelect.appendChild(option);
+        });
+
+        function showMyServices() {
+            myServiceList.textContent = "";
+            myServices.forEach(function (service) {
+                const newServiceItem = document.createElement("li");
+                newServiceItem.textContent = service.name + " - $" + service.price + " - " + service.duration + " min";                newServiceItem.className = "flex items-center gap-2 py-2 border-b border-line";
+                myServiceList.appendChild(newServiceItem);
+
+                const deleteButton = document.createElement("button");
+                deleteButton.textContent = t("delete");
+                deleteButton.className = "ml-auto bg-white text-red-700 border border-line font-bold py-2 px-3 rounded-lg hover:opacity-90";
+                deleteButton.addEventListener("click", function () {
+                    const myIndex = myServices.indexOf(service);
+                    services.splice(index, 1);
+                    localStorage.setItem("myServices", JSON.stringfy(myServices));
+
+                    fillServiceSelect(appointmentServiceInput);
+                    fillServiceSelect(serviceSelect);
+                    showMyServices();
+            
+                });
+                newServiceItem.appendChild(deleteButton);
+            });
+        }
+        showMyServices();
+
+        saveServiceButton.addEventListener("click", function (event) {
+            event.preventDefault();
+            if (newServiceNameInput.value === "" || newServicePriceInput.value === "" || newServiceDurationInput.value === "") {
+                serviceError.textContent = t("serviceError");
+                return;
+            }
+            serviceError.textContent = "";
+            const newService = {
+                name: newServiceNameInput.value,
+                price: parseFloat(newServicePriceInput.value),
+                duration: parseInt(newServiceDurationInput.value),
+                category: newServiceCategorySelect.value
+            };
+            services.push(newService);
+            myServices.push(newService);
+            localStorage.setItem("myServices", JSON.stringify(myServices));
+
+            fillServiceSelect(appointmentServiceInput);
+            fillServiceSelect(serviceSelect);
+
+            showMyServices();
+
+            newServiceNameInput.value = "";
+            newServicePriceInput.value = "";
+            newServiceDurationInput.value = "";
         });
 
         // ----- Expenses -----
