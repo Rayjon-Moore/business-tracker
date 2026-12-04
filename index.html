@@ -1450,14 +1450,17 @@
                 deleteButton.textContent = t("delete");
                 deleteButton.className = "ml-auto bg-white text-red-700 border border-line font-bold py-2 px-3 rounded-lg hover:opacity-90";
                 deleteButton.addEventListener("click", function () {
-                    const myIndex = myServices.indexOf(service);
-                    services.splice(index, 1);
-                    localStorage.setItem("myServices", JSON.stringfy(myServices));
+                    if (confirm(t("deleteServiceQuestion"))) {
+                        const myIndex = myServices.indexOf(service);
+                        myServices.splice(myIndex, 1);
+                        const index = services.indexOf(service);
+                        services.splice(index, 1);
+                        localStorage.setItem("myServices", JSON.stringify(myServices));
 
-                    fillServiceSelect(appointmentServiceInput);
-                    fillServiceSelect(serviceSelect);
-                    showMyServices();
-            
+                        fillServiceSelect(appointmentServiceInput);
+                        fillServiceSelect(serviceSelect);
+                        showMyServices();
+                    }
                 });
                 newServiceItem.appendChild(deleteButton);
             });
