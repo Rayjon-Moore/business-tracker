@@ -746,7 +746,7 @@
         const dayStart = "08:00";
         const dayEnd = "20:00";
 
-        function addFreeBlock(times, from, to) {
+        function addFreeBlock(times, date, from, to) {
             const minutes = toMinutes(to) - toMinutes(from);
             if (minutes < 30) {
                 return;
@@ -762,15 +762,23 @@
             }
 
             const free = document.createElement("div");
-            free.className = "rounded-md px-2 py-0.5 text-xs font-bold flex justify-between gap-2 border border-dashed border-green-600/40 bg-green-50 text-green-800 dark:bg-green-500/10 dark:text-green-300 dark:border-green-400/30";
+            free.className = "cursor-pointer rounded-md px-2 py-0.5 text-xs font-bold flex justify-between gap-2 border border-dashed border-green-600/40 bg-green-50 text-green-800 dark:bg-green-500/10 dark:text-green-300 dark:border-green-400/30";
 
             const label = document.createElement("span");
-            label.textContent = t("free") + ": " + prettyTime(from) + " - " + prettyTime(to);
+            label.textContent = "+ " + t("free") + ": " + prettyTime(from) + " - " + prettyTime(to);
             free.appendChild(label);
 
             const lengthSpan = document.createElement("span");
             lengthSpan.textContent = length;
             free.appendChild(lengthSpan);
+
+            free.addEventListener("click", function (event) {
+                event.stopPropagation();
+                appointmentDateInput.value = date;
+                appointmentTimeInput.value = from;
+                appointmentClientInput.scrollIntoView({ block: "center" });
+                appointmentClientInput.focus();
+            });
            
             times.appendChild(free);
         }
@@ -1105,7 +1113,7 @@
                 }
 
                 dayAppointments.forEach(function (appointment) {
-                    addFreeBlock(times, freeFrom, appointment.start);
+                    addFreeBlock(times, cellDate, freeFrom, appointment.start);
                     if (appointment.end > freeFrom) {
                         freeFrom = appointment.end;
                     }
@@ -1149,7 +1157,7 @@
                     }
                     times.appendChild(block);
                 });
-                addFreeBlock(times, freeFrom, dayEnd);
+                addFreeBlock(times, cellDate, freeFrom, dayEnd);
 
                 row.appendChild(times);
 
