@@ -4,12 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Abant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif']
+                    },
                     colors: {
                         brand: 'rgb(var(--brand) / <alpha-value>)',  //'#2B2522',
                         surface: 'rgb(var(--surface) / <alpha-value>)',   //'#FCF6F2',
@@ -64,21 +68,21 @@
 </head>
 <body class="bg-page text-ink p-4 pb-20">
   <div id="hero" class="relative bg-cover bg-center rounded-xl flex items-center justify-center transition-all duration-100" style="background-image: url('hero.jpg'); height: 320px;">
-    <select id="language-select" class="absolute top-3 right-3 bg-card/90 text-brand font-bold border border-line rounded-lg px-2 py-1">
+    <select id="language-select" class="absolute top-3 right-3 bg-card/90 text-brand font-bold border border-line rounded-full px-3 py-1">
        <option value="es">Español</option> 
        <option value="en">English</option>
     </select>
-    <select id="theme-select" class="absolute top-3 left-3 bg-card/90 text-brand font-bold border border-line rounded-lg px-2 py-1">
+    <select id="theme-select" class="absolute top-3 left-3 bg-card/90 text-brand font-bold border border-line rounded-full px-3 py-1">
         <option value="auto" data-text="themeAuto"></option>
         <option value="light" data-text="themeLight">Light / Claro</option>
         <option value="dark" data-text="themeDark">Dark / Oscuro</option>
     </select>
-    <h1 class="text-3xl font-bold text-center text-white drop-shadow-lg px-4">Abant</h1>
+    <h1 class="text-3xl font-extrabold tracking-tight text-center text-white drop-shadow-lg px-4">Abant<span class="text-[#8250F8]">.</span></h1>
   </div>
     <p><a href="https://wa.me/523318527628?text=Hi!%20can%20I%20book%20an%20appointment." target="_blank">Book via WhatsApp / Reservar por WhatsApp</a></p>
 
     <section data-page="appointments" class="bg-surface rounded-xl shadow-md dark:border dark:border-line p-6 mb-6 max-w-xl mx-auto">
-        <h2 data-text="appointments">Appointments / Citas</h2>
+        <h2 class="text-2xl font-bold mb-4" data-text="appointments">Appointments / Citas</h2>
         <form class="flex flex-col gap-4">
             <label for="appointment-client" data-text="client">Client / Cliente:</label>
             <input type="text" id="appointment-client" list="client-options" class="w-full border border-line rounded-lg p-3 dark:bg-card">
@@ -91,7 +95,7 @@
             </select>
 
             <div id="extra-services" class="flex flex-col gap-4 empty:hidden"></div>
-            <button type="button" id="add-service-button" data-text="addAnotherService" class="w-full bg-card text-brand border border-line font-bold py-2 px-4 rounded-lg hover:opacity-90">+ Add another service / Agregar otro servicio</button>
+            <button type="button" id="add-service-button" data-text="addAnotherService" class="w-full bg-card text-brand border border-line font-bold py-2 px-4 rounded-full hover:opacity-90">+ Add another service / Agregar otro servicio</button>
 
             <label for="appointment-date" data-text="date">Date / Fecha:</label>
             <input type="date" id="appointment-date" class="w-full border border-line rounded-lg p-3 dark:bg-card">
@@ -105,36 +109,36 @@
             <label for="appointment-deposit" data-text="deposit">Deposit / Depósito:</label>
             <input type="number" id="appointment-deposit" min="0" step="0.01" class="w-full border border-line rounded-lg p-3 dark:bg-card">
 
-            <button id="add-appointment-button" data-text="addAppointment" class="w-full bg-brand text-white dark:hover:bg-[#6D28D9] font-bold py-3 px-4 rounded-lg hover:opacity-90">Add appointment / Agregar cita</button>
-            <button id="cancel-appointment-button" data-text="cancel" class="hidden w-full bg-card text-brand border border-line font-bold py-3 px-4 rounded-lg hover:opacity-90">Cancel / Cancelar</button>
+            <button id="add-appointment-button" data-text="addAppointment" class="w-full bg-brand text-white dark:hover:bg-[#6D28D9] font-bold py-3 px-4 rounded-full hover:opacity-90">Add appointment / Agregar cita</button>
+            <button id="cancel-appointment-button" data-text="cancel" class="hidden w-full bg-card text-brand border border-line font-bold py-3 px-4 rounded-full hover:opacity-90">Cancel / Cancelar</button>
             <p id="appointment-error" class="text-red-600"></p>
         </form>
         <div class="flex gap-2 mt-6">
-            <button id="month-view-button" class="flex-1 py-2 rounded-lg font-bold bg-brand text-white dark:hover:bg-[#6D28D9]" data-text="month">Month / Mes</button>
-            <button id="week-view-button" class="flex-1 py-2 rounded-lg font-bold bg-card text-brand border border-line" data-text="week">Week / Semana</button>
+            <button id="month-view-button" class="flex-1 py-2 rounded-full font-bold bg-brand text-white dark:hover:bg-[#6D28D9]" data-text="month">Month / Mes</button>
+            <button id="week-view-button" class="flex-1 py-2 rounded-full font-bold bg-card text-brand border border-line" data-text="week">Week / Semana</button>
         </div>
         <div id="month-view">
             <div class="flex items-center justify-between mt-3 mb-3">
-                <button id="previous-month" class="w-10 h-10 rounded-lg border border-line bg-card text-brand font-bold">‹</button>
+                <button id="previous-month" class="w-10 h-10 rounded-full border border-line bg-card text-brand font-bold">‹</button>
                 <h3 id="month-title" class="font-bold text-accent text-center"></h3>
-                <button id="next-month" class="w-10 h-10 rounded-lg border border-line bg-card text-brand font-bold">›</button>
+                <button id="next-month" class="w-10 h-10 rounded-full border border-line bg-card text-brand font-bold">›</button>
             </div>
             <div id="calendar" class="grid grid-cols-7 gap-1"></div>
             <p id="month-total" class="mt-3 text-center font-bold text-brand"></p>
         </div>
         <div id="week-view" class="hidden">
             <div class="flex items-center justify-between mt-3 mb-3">
-                <button id="previous-week" class="w-10 h-10 rounded-lg border border-line bg-card text-brand font-bold">‹</button>
+                <button id="previous-week" class="w-10 h-10 rounded-full border border-line bg-card text-brand font-bold">‹</button>
                 <h3 id="week-title" class="font-bold text-accent text-center"></h3>
-                <button id="next-week" class="w-10 h-10 rounded-lg border border-line bg-card text-brand font-bold">›</button>
+                <button id="next-week" class="w-10 h-10 rounded-full border border-line bg-card text-brand font-bold">›</button>
             </div>
             <div id="week" class="flex flex-col gap-1"></div>
         </div>
-        <button id="book-day-button" data-text="bookThisDay" class="hidden w-full mt-3 bg-brand text-white dark:hover:bg-[#6D28D9] font-bold py-3 px-4 rounded-lg hover:opacity-90">Book this day / Agendar este día</button>
+        <button id="book-day-button" data-text="bookThisDay" class="hidden w-full mt-3 bg-brand text-white dark:hover:bg-[#6D28D9] font-bold py-3 px-4 rounded-full hover:opacity-90">Book this day / Agendar este día</button>
         <ul id="appointment-list"></ul>
     </section>
     <section data-page="clients" class="bg-surface rounded-xl shadow-md dark:border dark:border-line p-6 mb-6 max-w-xl mx-auto">
-        <h2 data-text="clients">Clients / Clientes</h2>
+        <h2 class="text-2xl font-bold mb-4" data-text="clients">Clients / Clientes</h2>
         <form class="flex flex-col gap-4">
             <label for="client-name" data-text="clientName">Client name / Nombre del cliente:</label>
             <input type="text" id="client-name" class="w-full border border-line rounded-lg p-3 dark:bg-card">
@@ -142,8 +146,8 @@
             <input type="tel" id="client-phone" class="w-full border border-line rounded-lg p-3 dark:bg-card">
             <label for="client-notes" data-text="notes">Notes / Notas:</label>
             <textarea id="client-notes" class="w-full border border-line rounded-lg p-3 dark:bg-card"></textarea>
-            <button id="add-client-button" data-text="addClient" class="w-full bg-brand text-white dark:hover:bg-[#6D28D9] font-bold py-3 px-4 rounded-lg hover:opacity-90">Add client / Agregar cliente</button>
-            <button id="cancel-client-button" data-text="cancel" class="hidden w-full bg-card text-brand border border-line font-bold py-3 px-4 rounded-lg hover:opacity-90">Cancel / Cancelar</button>
+            <button id="add-client-button" data-text="addClient" class="w-full bg-brand text-white dark:hover:bg-[#6D28D9] font-bold py-3 px-4 rounded-full hover:opacity-90">Add client / Agregar cliente</button>
+            <button id="cancel-client-button" data-text="cancel" class="hidden w-full bg-card text-brand border border-line font-bold py-3 px-4 rounded-full hover:opacity-90">Cancel / Cancelar</button>
             <p id="client-error" class="text-red-600"></p>
         </form>
         <details class="mt-4">
@@ -154,7 +158,7 @@
 
 
     <section data-page="stock" class="bg-surface rounded-xl shadow-md dark:border dark:border-line p-6 mb-6 max-w-xl mx-auto">
-        <h2 data-text="stock">Stock / Inventario</h2>
+        <h2 class="text-2xl font-bold mb-4" data-text="stock">Stock / Inventario</h2>
         <form class="flex flex-col gap-4">
             <label for="stock-name" data-text="item">Item / Artículo:</label>
             <input type="text" id="stock-name" class="w-full border border-line rounded-lg p-3 dark:bg-card">
@@ -162,14 +166,14 @@
             <label for="stock-quantity" data-text="quantity">Quantity / Cantidad:</label>
             <input type="number" id="stock-quantity" min="0" class="w-full border border-line rounded-lg p-3 dark:bg-card">
 
-            <button id="add-stock-button" data-text="addItem" class="w-full bg-brand text-white dark:hover:bg-[#6D28D9] font-bold py-3 px-4 rounded-lg hover:opacity-90">Add item / Agregar artículo</button>
+            <button id="add-stock-button" data-text="addItem" class="w-full bg-brand text-white dark:hover:bg-[#6D28D9] font-bold py-3 px-4 rounded-full hover:opacity-90">Add item / Agregar artículo</button>
             <p id="stock-error" class="text-red-600"></p>
         </form>
         <ul id="stock-list"></ul>
     </section>
 
     <section data-page="services" class="bg-surface rounded-xl shadow-md dark:border dark:border-line p-6 mb-6 max-w-xl mx-auto">
-        <h2 data-text="services">Services / Servicios</h2>
+        <h2 class="text-2xl font-bold mb-4" data-text="services">Services / Servicios</h2>
         <form class="flex flex-col gap-4">
             <label for="new-service-name" data-text="serviceName">Service name / Nombre del servicio:</label>
             <input type="text" id="new-service-name" class="w-full border border-line rounded-lg p-3 dark:bg-card">
@@ -183,14 +187,14 @@
             <label for="new-service-category" data-text="category">Category / Categoría:</label>
             <select id="new-service-category" class="w-full border border-line rounded-lg p-3 dark:bg-card"></select>
 
-            <button id="save-service-button" data-text="addService" class="w-full bg-brand text-white dark:hover:bg-[#6D28D9] font-bold py-3 px-4 rounded-lg hover:opacity-90">Add service / Agregar servicio</button>
+            <button id="save-service-button" data-text="addService" class="w-full bg-brand text-white dark:hover:bg-[#6D28D9] font-bold py-3 px-4 rounded-full hover:opacity-90">Add service / Agregar servicio</button>
             <p id="service-error" class="text-red-600"></p>
         </form>
         <ul id="my-service-list" class="mt-6"></ul>
     </section>
 
     <section data-page="money" class="bg-surface rounded-xl shadow-md dark:border dark:border-line p-6 mb-6 max-w-xl mx-auto">
-        <h2>Money / Dinero</h2>
+        <h2 class="text-2xl font-bold mb-4">Money / Dinero</h2>
         <form class="flex flex-col gap-4">
                 <label for="service-select">Quick-select a service / Seleccionar servicio:</label>
     <select id="service-select" class="w-full border border-line rounded-lg p-3 dark:bg-card">
@@ -201,7 +205,7 @@
 
             <label for="money-amount" data-text="amount">Amount / Cantidad ($):</label>
             <input type="number" id="money-amount" min="0" step="0.01" class="w-full border border-line rounded-lg p-3 dark:bg-card">
-            <button id="add-money-button" class="w-full bg-brand text-white dark:hover:bg-[#6D28D9] font-bold py-3 px-4 rounded-lg hover:opacity-90">Add Transaction / Agregar Transacción</button>
+            <button id="add-money-button" class="w-full bg-brand text-white dark:hover:bg-[#6D28D9] font-bold py-3 px-4 rounded-full hover:opacity-90">Add Transaction / Agregar Transacción</button>
             <p id="money-error" class="text-red-600"></p>
         </form>
         <ul id="money-list"></ul>
@@ -209,14 +213,14 @@
     </section>
 
     <section data-page="money" class="bg-surface rounded-xl shadow-md dark:border dark:border-line p-6 mb-6 max-w-xl mx-auto">
-        <h2 data-text="expenses">Expenses / Gastos</h2>
+        <h2 class="text-2xl font-bold mb-4" data-text="expenses">Expenses / Gastos</h2>
         <form class="flex flex-col gap-4">
             <label for="expense-description" data-text="description">Description / Descripción:</label>
             <input type="text" id="expense-description" class="w-full border border-line rounded-lg p-3 dark:bg-card">
 
             <label for="expense-amount" data-text="amount">Amount / Monto ($):</label>
             <input type="number" id="expense-amount" min="0" step="0.01" class="w-full border border-line rounded-lg p-3 dark:bg-card">
-            <button id="add-expense-button" data-text="addExpense" class="w-full bg-brand text-white dark:hover:bg-[#6D28D9] font-bold py-3 px-4 rounded-lg hover:opacity-90">Add Expense / Agregar Gasto</button>
+            <button id="add-expense-button" data-text="addExpense" class="w-full bg-brand text-white dark:hover:bg-[#6D28D9] font-bold py-3 px-4 rounded-full hover:opacity-90">Add Expense / Agregar Gasto</button>
             <p id="expense-error" class="text-red-600"></p>
         </form>
         <ul id="expense-list"></ul>
@@ -224,17 +228,17 @@
     </section>
 
     <section data-page="money" class="bg-surface rounded-xl shadow-md dark:border dark:border-line p-6 mb-6 max-w-xl mx-auto">
-        <h2 data-text="profit">Profit / Ganancia</h2>
+        <h2 class="text-2xl font-bold mb-4" data-text="profit">Profit / Ganancia</h2>
         <p><span data-text="totalProfit">Profit / Ganancia Total</span>: $<span id="total-profit">0.00</span></p>
     </section>
 
     <nav class="fixed bottom-0 left-0 right-0 z-10 bg-card border-t border-line pt-2 pb-4">
     <div class="max-w-xl mx-auto flex justify-around">
-        <button data-show="appointments" class="flex flex-col items-center text-xs font-bold text-gray-400"><span class="text-2xl">📅</span><span data-text="appointments">Appointments / Citas</span></button>
-        <button data-show="clients" class="flex flex-col items-center text-xs font-bold text-gray-400"><span class="text-2xl">👤</span><span data-text="clients">Clients / Clientes</span></button>
-        <button data-show="money" class="flex flex-col items-center text-xs font-bold text-gray-400"><span class="text-2xl">💰</span><span data-text="money">Money / Dinero</span></button>
-        <button data-show="stock" class="flex flex-col items-center text-xs font-bold text-gray-400"><span class="text-2xl">📦</span><span data-text="stock">Stock / Inventario</span></button>
-        <button data-show="services" class="flex flex-col items-center text-xs font-bold text-gray-400"><span class="text-2xl">💅</span><span data-text="services">Services / Servicios</span></button>
+        <button data-show="appointments" class="flex flex-col items-center text-xs font-bold text-gray-400 px-3 py-1 rounded-xl"><span class="text-2xl">📅</span><span data-text="appointments">Appointments / Citas</span></button>
+        <button data-show="clients" class="flex flex-col items-center text-xs font-bold text-gray-400 px-3 py-1 rounded-xl"><span class="text-2xl">👤</span><span data-text="clients">Clients / Clientes</span></button>
+        <button data-show="money" class="flex flex-col items-center text-xs font-bold text-gray-400 px-3 py-1 rounded-xl"><span class="text-2xl">💰</span><span data-text="money">Money / Dinero</span></button>
+        <button data-show="stock" class="flex flex-col items-center text-xs font-bold text-gray-400 px-3 py-1 rounded-xl"><span class="text-2xl">📦</span><span data-text="stock">Stock / Inventario</span></button>
+        <button data-show="services" class="flex flex-col items-center text-xs font-bold text-gray-400 px-3 py-1 rounded-xl"><span class="text-2xl">💅</span><span data-text="services">Services / Servicios</span></button>
     </div>
     </nav>
 
@@ -559,7 +563,7 @@
 
             const editButton = document.createElement("button");
             editButton.textContent = t("edit");
-            editButton.className = "bg-card text-brand border border-line font-bold py-2 px-3 rounded-lg hover:opacity-90";
+            editButton.className = "bg-card text-brand border border-line font-bold py-2 px-3 rounded-full hover:opacity-90";
             editButton.addEventListener("click", function() {
                 nameInput.value = client.name;
                 phoneInput.value = client.phone || "";
@@ -572,7 +576,7 @@
 
             const deleteButton = document.createElement("button");
             deleteButton.textContent = t("delete");
-            deleteButton.className = "bg-card text-red-700 border border-line font-bold py-2 px-3 rounded-lg hover:opacity-90";
+            deleteButton.className = "bg-card text-red-700 border border-line font-bold py-2 px-3 rounded-full hover:opacity-90";
             deleteButton.addEventListener("click", function(){
                 if (confirm(t("deleteClientQuestion"))) {
                     const index = clients.indexOf(client);
@@ -804,7 +808,7 @@
 
             const deleteButton = document.createElement("button");
             deleteButton.textContent = t("delete");
-            deleteButton.className = "bg-card text-red-700 border border-line font-bold py-2 px-3 rounded-lg hover:opacity-90";
+            deleteButton.className = "bg-card text-red-700 border border-line font-bold py-2 px-3 rounded-full hover:opacity-90";
 
 
             deleteButton.addEventListener("click", function(){
@@ -833,12 +837,12 @@
                 remindLink.textContent = t("remind");
                 remindLink.href = "https://wa.me/" + number +"?text=" + encodeURIComponent(reminderText(line));
                 remindLink.target = "_blank";
-                remindLink.className = "ml-auto mr-2 bg-accent text-white font-bold py-2 px-3 rounded-lg hover:opacity-90";
+                remindLink.className = "ml-auto mr-2 bg-accent text-white font-bold py-2 px-3 rounded-full hover:opacity-90";
                 newAppointmentItem.appendChild(remindLink);
 
                 const editButton = document.createElement("button");
                 editButton.textContent = t("edit");
-                editButton.className = "mr-2 bg-card text-brand border border-line font-bold py-2 px-3 rounded-lg hover:opacity-90";
+                editButton.className = "mr-2 bg-card text-brand border border-line font-bold py-2 px-3 rounded-full hover:opacity-90";
                 editButton.addEventListener("click", function() {
                     appointmentClientInput.value = clientName(line);
                     clearServiceSearch();
@@ -868,7 +872,7 @@
                     if (line.done) {
                         doneButton.textContent = t("undo");
                     }
-                    doneButton.className = "mr-2 bg-brand text-white dark:hover:bg-[#6D28D9] font-bold py-2 px-3 rounded-lg hover:opacity-90";
+                    doneButton.className = "mr-2 bg-brand text-white dark:hover:bg-[#6D28D9] font-bold py-2 px-3 rounded-full hover:opacity-90";
                     doneButton.addEventListener("click", function () {
                         line.done = !line.done;
                         localStorage.setItem("appointments", JSON.stringify(appointments));
@@ -1110,15 +1114,15 @@
         monthViewButton.addEventListener("click", function () {
             monthView.classList.remove("hidden");
             weekView.classList.add("hidden");
-            monthViewButton.className = "flex-1 py-2 rounded-lg font-bold bg-brand text-white dark:hover:bg-[#6D28D9]";
-            weekViewButton.className = "flex-1 py-2 rounded-lg font-bold bg-card text-brand border border-line";
+            monthViewButton.className = "flex-1 py-2 rounded-full font-bold bg-brand text-white dark:hover:bg-[#6D28D9]";
+            weekViewButton.className = "flex-1 py-2 rounded-full font-bold bg-card text-brand border border-line";
         });
 
         weekViewButton.addEventListener("click", function () {
             weekView.classList.remove("hidden");
             monthView.classList.add("hidden");
-            weekViewButton.className = "flex-1 py-2 rounded-lg font-bold bg-brand text-white dark:hover:bg-[#6D28D9]";
-            monthViewButton.className = "flex-1 py-2 rounded-lg font-bold bg-card text-brand border border-line";
+            weekViewButton.className = "flex-1 py-2 rounded-full font-bold bg-brand text-white dark:hover:bg-[#6D28D9]";
+            monthViewButton.className = "flex-1 py-2 rounded-full font-bold bg-card text-brand border border-line";
         });
         
         bookDayButton.addEventListener("click", function () {
@@ -1303,7 +1307,7 @@
 
             const minusButton = document.createElement("button");
             minusButton.textContent = "-";
-            minusButton.className = "ml-auto w-9 h-9 rounded-lg border border-line bg-card text-brand font-bold";
+            minusButton.className = "ml-auto w-9 h-9 rounded-full border border-line bg-card text-brand font-bold";
             minusButton.addEventListener("click", function () {
                 if (item.quantity > 0) {
                     item.quantity = item.quantity - 1;
@@ -1320,7 +1324,7 @@
 
             const plusButton = document.createElement("button");
             plusButton.textContent = "+";
-            plusButton.className = "w-9 h-9 rounded-lg border border-line bg-card text-brand font-bold";
+            plusButton.className = "w-9 h-9 rounded-full border border-line bg-card text-brand font-bold";
             plusButton.addEventListener("click", function () {
                 item.quantity = item.quantity + 1;
                 localStorage.setItem("stock", JSON.stringify(stockItems));
@@ -1330,7 +1334,7 @@
             
             const deleteButton = document.createElement("button");
             deleteButton.textContent = t("delete");
-            deleteButton.className = "bg-card text-red-700 border border-line font-bold py-2 px-3 rounded-lg hover:opacity-90";
+            deleteButton.className = "bg-card text-red-700 border border-line font-bold py-2 px-3 rounded-full hover:opacity-90";
 
             deleteButton.addEventListener("click", function() {
                 if (confirm(t("deleteStockQuestion"))) {
@@ -1401,7 +1405,7 @@
 
             const deleteButton = document.createElement("button");
             deleteButton.textContent = t("delete");
-            deleteButton.className = "bg-card text-red-700 border border-line font-bold py-2 px-3 rounded-lg hover:opacity-90";
+            deleteButton.className = "bg-card text-red-700 border border-line font-bold py-2 px-3 rounded-full hover:opacity-90";
 
             deleteButton.addEventListener("click", function(){
                 if (confirm("Delete this transaction? / ¿Eliminar esta transacción?")) {
@@ -1537,7 +1541,7 @@
 
                 const deleteButton = document.createElement("button");
                 deleteButton.textContent = t("delete");
-                deleteButton.className = "ml-auto bg-card text-red-700 border border-line font-bold py-2 px-3 rounded-lg hover:opacity-90";
+                deleteButton.className = "ml-auto bg-card text-red-700 border border-line font-bold py-2 px-3 rounded-full hover:opacity-90";
                 deleteButton.addEventListener("click", function () {
                     if (confirm(t("deleteServiceQuestion"))) {
                         const myIndex = myServices.indexOf(service);
@@ -1614,7 +1618,7 @@
 
                 const deleteButton = document.createElement("button");
                 deleteButton.textContent = t("delete");
-                deleteButton.className = "bg-card text-red-700 border border-line font-bold py-2 px-3 rounded-lg hover:opacity-90";
+                deleteButton.className = "bg-card text-red-700 border border-line font-bold py-2 px-3 rounded-full hover:opacity-90";
 
                 deleteButton.addEventListener("click", function() {
                     if (confirm(t("deleteExpenseQuestion"))) {
@@ -1673,11 +1677,11 @@
             });
             document.querySelectorAll("[data-show]").forEach(function (button) {
                 if (button.dataset.show === name) {
-                    button.classList.add("text-accent");
+                    button.classList.add("bg-accent", "text-white");
                     button.classList.remove("text-gray-400");
                 } else {
                     button.classList.add("text-gray-400");
-                    button.classList.remove("text-accent");
+                    button.classList.remove("bg-accent", "text-white");
                 }
             });
         }
