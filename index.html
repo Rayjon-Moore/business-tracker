@@ -554,7 +554,7 @@
 
             clientAppointments.forEach(function (appointment) {
                 const visitLine = document.createElement("span");
-                visitLine.textContent = appointment.date + " " + appointment.start + " - " + appointment.services.join(" + ");
+                visitLine.textContent = appointment.date + " " + prettyTime(appointment.start) + " - " + appointment.services.join(" + ");
                 visitLine.className = "block text-sm text-gray-500"
                 nameSpan.appendChild(visitLine);
             });
@@ -719,12 +719,60 @@
             if (appointment.deposit > 0) {
                 depositText = t("deposit") + ": $" + appointment.deposit.toFixed(2);
             }
-            return appointment.start + " - " + appointment.end + " - " + clientName(appointment) + " - " + appointment.services.join(" + ") + " - " + depositText;
+            return prettyTime(appointment.start) + " - " + prettyTime(appointment.end) + " - " + clientName(appointment) + " - " + appointment.services.join(" + ") + " - " + depositText;
         }
 
         function toMinutes(time) {
             const parts = time.split(":");
             return parseInt(parts[0]) * 60 + parseInt(parts[1]);
+        }
+
+        function prettyTime(time) {
+            const parts = time.split(":");
+            let hours = parseInt(parts[0]);
+            let suffix = "am";
+            if (hours >= 12) {
+                suffix = "pm";
+            }
+            if (hours > 12) {
+                hours = hours - 12;
+            }
+            if (hours === 0) {
+                hours = 12;
+            }
+            return hours + ":" + parts[1] + " " + suffix;
+        }
+
+        const dayStart = "08:00";
+        const dayEnd = "20:00";
+
+        function addFreeBlock(times, from, to) {
+            const minutes = toMinutes(to) - toMinutes(from);
+            if (minutes < 30) {
+                return;
+            }
+
+            let length = "";
+            if (minutes >= 60) {
+                length = Math.floor(minutes / 60) + " h ";
+            }
+
+            if (minutes % 60 > 0) {
+                length = length + (minutes % 60) + " min";
+            }
+
+            const free = document.createElement("div");
+            free.className = "rounded-md px-2 py-0.5 text-xs font-bold flex justify-between gap-2 border border-dashed border-green-600/40 bg-green-50 text-green-800 dark:bg-green-500/10 dark:text-green-300 dark:border-green-400/30";
+
+            const label = document.createElement("span");
+            label.textContent = t("free") + ": " + prettyTime(from) + " - " + prettyTime(to);
+            free.appendChild(label);
+
+            const lengthSpan = document.createElement("span");
+            lengthSpan.textContent = length;
+            free.appendChild(lengthSpan);
+           
+            times.appendChild(free);
         }
 
         function sortKey(appointment) {
@@ -752,6 +800,18 @@
             return year + "-" + monthPart + "-" + dayPart;
         }
 
+        function timeString(hours, minutes) {
+            let hourPart = hours;
+            let minutePart = minutes;
+            if (hourPart < 10) {
+                hourPart = "0" + hourPart;
+            }
+            if (minutePart < 10) {
+                minutePart = "0" + minutePart;
+            }
+            return hourPart + ":" + minutePart
+        }
+
         function reminderText(appointment) {
             const options = { weekday: "long", month: "long", day: "numeric" };
             const day = new Date(appointment.date + "T00:00").toLocaleDateString("es-MX", options);
@@ -760,7 +820,7 @@
             });
             const service = spanishNames.join(" y ");
 
-            const greeting = "Hola " + clientName(appointment) + ", te recuerdo tu cita de " + service + " el " + day + " a las " + appointment.start + ".";
+            const greeting = "Hola " + clientName(appointment) + ", te recuerdo tu cita de " + service + " el " + day + " a las " + prettyTime(appointment.start) + ".";
             const request = "Si tienes otro compromiso o no vas a poder venir, por favor avísanos con tiempo para poder ofrecer el horario a alguien más. ¡Gracias!";
             return greeting + " " + request;
         }
@@ -938,7 +998,7 @@
                 });
                 dayAppointments.forEach(function (appointment) {
                     const time = document.createElement("span");
-                    time.textContent = appointment.start;
+                    time.textContent = prettyTime(appointment.start).split(" ")[0];
                     time.className = "text-[10px] font-normal text-center rounded bg-accent/10 text-accent";
                     if (appointment.done) {
                         time.className = "text-[10px] font-normal text-center rounded bg-gray-100 text-gray-400 line-through";
@@ -980,6 +1040,9 @@
             weekCalendar.textContent = "";
             const now = new Date();
             const todayString = dateString(now.getFullYear(), now.getMonth(), now.getDate());
+            const nowMinutes = now.getHours() * 60 + now.getMinutes();
+            const nextHalfHour = Math.ceil(nowMinutes / 30) * 30;
+            const nowTime = timeString(Math.floor(nextHalfHour / 60), nextHalfHour % 60);
             const weekEnd = new Date (shownWeek);
             weekEnd.setDate(shownWeek.getDate() + 6);
             let startText = shownWeek.toLocaleDateString(t("locale"),{ day: "numeric", month: "short" });
@@ -1031,14 +1094,21 @@
                     return appointment.date === cellDate;
                 });
 
-                if (dayAppointments.length === 0) {
-                    const free = document.createElement("span");
-                    free.textContent = t("free");
-                    free.className = "text-sm text-gray-400 px-2 py-3";
-                    times.appendChild(free);
+                let freeFrom = dayStart;
+
+                if (cellDate < todayString) {
+                    freeFrom = dayEnd;
+                }
+
+                if (cellDate === todayString && nowTime > freeFrom) {
+                    freeFrom = nowTime;
                 }
 
                 dayAppointments.forEach(function (appointment) {
+                    addFreeBlock(times, freeFrom, appointment.start);
+                    if (appointment.end > freeFrom) {
+                        freeFrom = appointment.end;
+                    }
                     const block = document.createElement("div");
                     block.className = "rounded-md px-2 py-1 text-sm bg-card";
                     if (cellDate === todayString) {
@@ -1049,8 +1119,10 @@
                     top.className = "flex justify-between gap-2";
 
                     const time = document.createElement("span");
-                    time.textContent = appointment.start + "–" + appointment.end;
-                    time.className = "font-bold";
+                    //time.textContent = appointment.start + "–" + appointment.end;
+                    time.textContent = prettyTime(appointment.start) + " - " + prettyTime(appointment.end);
+                    time.className = "font-bold whitespace-nowrap";
+                    //time.className = "font-bold";
                     top.appendChild(time);
 
                     const name = document.createElement("span");
@@ -1077,6 +1149,8 @@
                     }
                     times.appendChild(block);
                 });
+                addFreeBlock(times, freeFrom, dayEnd);
+
                 row.appendChild(times);
 
                 row.addEventListener("click", function () {
