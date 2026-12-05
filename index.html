@@ -117,7 +117,10 @@
             <input type="number" id="appointment-deposit" min="0" step="0.01" class="w-full border border-line rounded-lg p-3 dark:bg-card">
         </div>
     </div>    
-    <button type="button" id="delete-appointment-button" data-text="delete" class="hidden w-full bg-card text-red-700 border border-line font-bold py-2 px-4 rounded-full hover:opacity-90">Delete / Eliminar</button>
+    <div id="edit-actions" class="hidden grid grid-cols-2 gap-2">
+        <a id="remind-link" target="_blank" data-text="remind" class="text-center bg-accent text-white border border-accent font-bold py-2 px-4 rounded-full hover:opacity-90">Remind / Recordar</a>
+        <button type="button" id="delete-appointment-button" data-text="delete" class="w-full bg-card text-red-700 border border-line font-bold py-2 px-4 rounded-full hover:opacity-90">Delete / Eliminar</button>
+    </div>
             <div class="sticky bottom-0 bg-surface pt-2 pb-6">
             <button id="add-appointment-button" data-text="addAppointment" class="w-full bg-brand text-white dark:hover:bg-[#6D28D9] font-bold py-3 px-4 rounded-full hover:opacity-90">Add appointment / Agregar cita</button>
             
@@ -723,15 +726,17 @@
         const appointmentSheet = document.getElementById("appointment-sheet");
 
         const deleteAppointmentButton = document.getElementById("delete-appointment-button");
+        const editActions = document.getElementById("edit-actions");
+        const remindLink = document.getElementById("remind-link");
 
         function openSheet() {
             appointmentSheet.classList.remove("hidden");
             document.body.classList.add("overflow-hidden");
             
             if (editingAppointment) {
-                deleteAppointmentButton.classList.remove("hidden");
+                editActions.classList.remove("hidden");
             } else {
-                deleteAppointmentButton.classList.add("hidden");
+                editActions.classList.add("hidden");
             }
         }
 
@@ -755,7 +760,16 @@
             appointmentDepositInput.value = line.deposit || "";
             appointmentPriceInput.value = line.price || "";
             editingAppointment = line;
-            addAppointmentButton.textContent = t("updateAppointment")
+            addAppointmentButton.textContent = t("updateAppointment");
+
+            const savedClient = clients.find(function (client) {
+                return client.id === line.clientId;
+            });
+            let number = ""
+            if (savedClient && savedClient.phone) {
+                number = "52" + savedClient.phone.replace(/\D/g, "");
+            }
+            remindLink.href = "https://wa.me/" + number + "?text=" + encodeURIComponent(reminderText(line));
             openSheet();
         }
 
