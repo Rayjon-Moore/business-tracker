@@ -66,7 +66,7 @@
         }
     </style>
 </head>
-<body class="bg-page text-ink p-4 pb-36">
+<body class="bg-page text-ink p-4 pb-36 min-h-[calc(100lvh+230px)] [overflow-anchor:none]">
   <div id="hero" class="relative bg-cover bg-center rounded-xl flex items-center justify-center transition-all duration-100" style="background-image: url('hero.jpg'); height: 320px;">
     <select id="language-select" class="absolute top-3 right-3 bg-card/90 text-brand font-bold border border-line rounded-full px-3 py-1">
        <option value="es">Español</option> 
@@ -84,8 +84,9 @@
     <section data-page="appointments" class="bg-surface rounded-xl shadow-md dark:border dark:border-line p-6 mb-6 max-w-xl mx-auto">
         <h2 class="text-2xl font-bold mb-4" data-text="appointments">Appointments / Citas</h2>
                 <div id="appointment-sheet" class="hidden fixed inset-0 z-30 bg-black/40 flex items-end justify-center">
-            <div class="bg-surface w-full max-w-xl rounded-t-3xl max-h-[90dvh] overflow-y-auto px-6 pt-6">
-                <div class="flex justify-end mb-2">
+            <div id="sheet-panel" class="bg-surface w-full max-w-xl rounded-t-3xl max-h-[90dvh] overflow-y-auto px-6 pt-6">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 id="sheet-title" class="text-xl font-bold"></h3>
                     <button id="cancel-appointment-button" class="w-10 h-10 rounded-full border border-line bg-card text-brand font-bold">✕</button>
                 </div>
         <form class="flex flex-col gap-2">
@@ -107,6 +108,7 @@
 
             <label for="appointment-time" data-text="time">Time / Hora:</label>
             <input type="time" id="appointment-time" class="w-full border border-line rounded-lg p-3 dark:bg-card">
+            <div id="time-buttons" class="grid grid-cols-4 gap-2"></div>
             <div class="grid grid-cols-2 gap-2">
                 <div class="flex flex-col gap-2">
             <label for="appointment-price" data-text="price">price / Precio</label>
@@ -116,7 +118,9 @@
             <label for="appointment-deposit" data-text="deposit">Deposit / Depósito:</label>
             <input type="number" id="appointment-deposit" min="0" step="0.01" class="w-full border border-line rounded-lg p-3 dark:bg-card">
         </div>
-    </div>    
+    </div>
+    <p data-text="status">Status / Estado de la cita</p>
+    <div id="status-chips" class="grid grid-cols-2 gap-2"></div>    
     <div id="edit-actions" class="hidden grid grid-cols-2 gap-2">
         <a id="remind-link" target="_blank" data-text="remind" class="text-center bg-accent text-white border border-accent font-bold py-2 px-4 rounded-full hover:opacity-90">Remind / Recordar</a>
         <button type="button" id="delete-appointment-button" data-text="delete" class="w-full bg-card text-red-700 border border-line font-bold py-2 px-4 rounded-full hover:opacity-90">Delete / Eliminar</button>
@@ -148,10 +152,14 @@
                 <h3 id="week-title" class="font-bold text-accent text-center"></h3>
                 <button id="next-week" class="w-10 h-10 rounded-full border border-line bg-card text-brand font-bold">›</button>
             </div>
+            <div class="flex flex-wrap justify-center gap-x-4 gap-y-1 mb-3 text-xs font-bold text-gray-500">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-300"></span><span data-text="confirmed">Confirmed</span></span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-300"></span><span data-text="pending">Pending</span></span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span><span data-text="paid">Paid</span></span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-gray-300"></span><span data-text="cancelled">Cancelled</span></span>
+            </div>
             <div id="week" class="flex flex-col gap-1"></div>
         </div>
-        <button id="book-day-button" data-text="bookThisDay" class="hidden w-full mt-3 bg-brand text-white dark:hover:bg-[#6D28D9] font-bold py-3 px-4 rounded-full hover:opacity-90">Book this day / Agendar este día</button>
-        <ul id="appointment-list"></ul>
         <button id="new-appointment-button" class="fixed bottom-24 right-4 z-10 bg-brand text-white dark:hover:bg-[#6D28D9] font-bold py-3 px-5 rounded-full shadow-lg hover:opacity-90">+ <span data-text="newAppointment">New appointment / Nueva cita</span></button>
     </section>
     <section data-page="clients" class="bg-surface rounded-xl shadow-md dark:border dark:border-line p-6 mb-6 max-w-xl mx-auto">
@@ -296,6 +304,12 @@
                 addAppointment: "Add appointment",
                 updateAppointment: "Update appointment",
                 newAppointment: "New appointment",
+                editTitle: "Edit appointment",
+                status: "Status",
+                confirmed: "Confirmed",
+                pending: "Pending",
+                paid: "Paid",
+                cancelled: "Cancelled",
                 month: "Month",
                 week: "Week",
                 monthTotal: "Month total",
@@ -327,12 +341,8 @@
                 lowStock: "Low stock",
                 deleteStockQuestion: "Delete this item?",
                 stockNameError: "Please enter an item name",
-                bookThisDay: "Book this day",
                 remind: "Remind",
-                done: "Done",
-                undo: "Undo",
                 noDeposit: "No deposit",
-                noAppointments: "No appointments",
                 free: "Free",
                 deleteAppointmentQuestion: "Delete this appointment?",
                 overlapsWith: "Overlaps with:",
@@ -369,6 +379,12 @@
                 addAppointment: "Agregar cita",
                 updateAppointment: "Actualizar cita",
                 newAppointment: "Nueva cita",
+                editTitle: "Editar cita",
+                status: "Estado de la cita",
+                confirmed: "Confirmada",
+                pending: "Pendiente",
+                paid: "Pagada",
+                cancelled: "Cancelada",
                 month: "Mes",
                 week: "Semana",
                 monthTotal: "Total del mes",
@@ -400,12 +416,8 @@
                 lowStock: "¡Inventario bajo!",
                 deleteStockQuestion: "¿Eliminar este artículo?",
                 stockNameError: "Por favor, ingresa el nombre del artículo.",
-                bookThisDay: "Agendar este día",
                 remind: "Recordar",
-                done: "Terminada",
-                undo: "Deshacer",
                 noDeposit: "Sin depósito",
-                noAppointments: "Sin citas",
                 free: "Libre",
                 deleteAppointmentQuestion: "¿Eliminar esta cita?",
                 overlapsWith: "Se cruza con:",
@@ -676,7 +688,6 @@
         const nextMonthButton = document.getElementById("next-month");
         let shownMonth = new Date();
         shownMonth.setDate(1);
-        let selectedDate = "";
         const weekCalendar = document.getElementById("week");
         const weekTitle = document.getElementById("week-title");
         const previousWeekButton = document.getElementById("previous-week");
@@ -685,7 +696,6 @@
         const weekViewButton = document.getElementById("week-view-button");
         const monthView = document.getElementById("month-view");
         const weekView = document.getElementById("week-view");
-        const bookDayButton = document.getElementById("book-day-button");
         let shownWeek = new Date();
         shownWeek.setDate(shownWeek.getDate() - (shownWeek.getDay() + 6) % 7);
         const cancelAppointmentButton = document.getElementById("cancel-appointment-button");
@@ -693,9 +703,9 @@
         const appointmentServiceInput = document.getElementById("appointment-service");
         const appointmentDateInput = document.getElementById("appointment-date");
         const appointmentTimeInput = document.getElementById("appointment-time");
+        const timeButtons = document.getElementById("time-buttons");
         const appointmentDepositInput = document.getElementById("appointment-deposit");
         const appointmentPriceInput = document.getElementById("appointment-price");
-        const appointmentList = document.getElementById("appointment-list");
         const appointmentError = document.getElementById("appointment-error");
         const extraServices = document.getElementById("extra-services");
         const addServiceButton = document.getElementById("add-service-button");
@@ -719,15 +729,86 @@
             if (appointment.client && !appointment.id) {
                 appointment.id = Date.now() + index;
             }
+
+            if (appointment.client && !appointment.status) {
+                if (appointment.done) {
+                    appointment.status = "paid";
+                } else {
+                    appointment.status = "confirmed";
+                }
+                delete appointment.done;
+            }
         });
         localStorage.setItem("appointments", JSON.stringify(appointments));
         let editingAppointment = null;
 
         const appointmentSheet = document.getElementById("appointment-sheet");
-
+        const sheetTitle = document.getElementById("sheet-title");
+        const sheetPanel = document.getElementById("sheet-panel");
         const deleteAppointmentButton = document.getElementById("delete-appointment-button");
         const editActions = document.getElementById("edit-actions");
         const remindLink = document.getElementById("remind-link");
+        const statusChips = document.getElementById("status-chips");
+        let chosenStatus = "confirmed";
+        const statusColors = {
+            confirmed: "bg-rose-50 border-rose-300 dark:bg-rose-400/10 dark:border-rose-400",
+            pending: "bg-amber-50 border-amber-300 dark:bg-amber-400/10 dark:border-amber-400",
+            paid: "bg-emerald-50 border-emerald-400 dark:bg-emerald-400/10 dark:border-emerald-400",
+            cancelled: "bg-gray-100 border-gray-300 text-gray-500 line-through dark:border-gray-500"
+        };
+
+        const statusDots = {
+            confirmed: "bg-rose-300",
+            pending: "bg-amber-300",
+            paid: "bg-emerald-400",
+            cancelled: "bg-gray-300"
+        };
+
+        function showStatusChips() {
+            statusChips.textContent = "";
+            ["confirmed", "pending", "paid", "cancelled"].forEach(function (status) {
+                const chip = document.createElement("button");
+                chip.type = "button";
+                const dot = document.createElement("span");
+                dot.className = "w-2.5 h-2.5 rounded-full " + statusDots[status];
+                chip.appendChild(dot);
+
+                const label = document.createElement("span");
+                label.textContent = t(status);
+                chip.appendChild(label);
+                //chip.textContent = t(status);
+                chip.className = "rounded-full border border-line bg-card py-2 text-sm font-bold flex items-center justify-center gap-2";
+                if (status === chosenStatus) {
+                    chip.className = "rounded-full border-2 py-2 text-sm font-bold flex items-center justify-center gap-2 " + statusColors[status];
+                }
+                chip.addEventListener("click", function  () {
+                    chosenStatus = status;
+                    showStatusChips();
+                });
+                statusChips.appendChild(chip);
+            });
+        }
+
+        function showTimeButtons() {
+            timeButtons.textContent = "";
+            for(let minutes = toMinutes(dayStart); minutes < toMinutes(dayEnd); minutes += 30) {
+                const time = timeString(Math.floor(minutes / 60), minutes % 60);
+                const button = document.createElement("button");
+                button.type = "button";
+                button.textContent = prettyTime(time);
+                button.className = "rounded-full border border-line bg-card py-2 text-sm font-bold";
+                if (time === appointmentTimeInput.value) {
+                    button.className = "rounded-full border border-brand bg-brand text-white py-2 text-sm font-bold";
+                }
+                button.addEventListener("click", function () {
+                    appointmentTimeInput.value = time;
+                    showTimeButtons();
+                });
+                timeButtons.appendChild(button);
+            }
+        }
+
+        appointmentTimeInput.addEventListener("change", showTimeButtons);
 
         function openSheet() {
             appointmentSheet.classList.remove("hidden");
@@ -735,9 +816,15 @@
             
             if (editingAppointment) {
                 editActions.classList.remove("hidden");
+                sheetTitle.textContent = t("editTitle");
             } else {
                 editActions.classList.add("hidden");
+                chosenStatus = "confirmed";
+                sheetTitle.textContent = t("newAppointment");
             }
+            showStatusChips();
+            showTimeButtons();
+            sheetPanel.scrollTop = 0;
         }
 
         function closeSheet() {
@@ -770,6 +857,7 @@
                 number = "52" + savedClient.phone.replace(/\D/g, "");
             }
             remindLink.href = "https://wa.me/" + number + "?text=" + encodeURIComponent(reminderText(line));
+            chosenStatus = line.status;
             openSheet();
         }
 
@@ -848,7 +936,8 @@
             }
 
             const free = document.createElement("div");
-            free.className = "cursor-pointer rounded-md px-2 py-0.5 text-xs font-bold flex justify-between gap-2 border border-dashed border-green-600/40 bg-green-50 text-green-800 dark:bg-green-500/10 dark:text-green-300 dark:border-green-400/30";
+            free.className = "cursor-pointer rounded-md px-2 py-0.5 text-xs font-bold flex justify-between gap-2 border border-dashed border-gray-300 text-gray-500 dark:border-line";
+            //free.className = "cursor-pointer rounded-md px-2 py-0.5 text-xs font-bold flex justify-between gap-2 border border-dashed border-green-600/40 bg-green-50 text-green-800 dark:bg-green-500/10 dark:text-green-300 dark:border-green-400/30";
 
             const label = document.createElement("span");
             label.textContent = "+ " + t("free") + ": " + prettyTime(from) + " - " + prettyTime(to);
@@ -875,12 +964,6 @@
                 return appointment.date + " " + appointment.start;
             }
             return "";
-        }
-
-        function formatDay(date) {
-            const dateObject = new Date(date + "T00:00");
-            const options = { weekday: "long", month: "long", day:"numeric"};
-            return dateObject.toLocaleDateString(t("locale"), options);
         }
 
         function dateString(year, month, day) {
@@ -921,122 +1004,10 @@
         }
 
         function showAppointments() {
-            appointmentList.textContent = "";
-        
-
             appointments.sort(function (a, b) {
                 return sortKey(a).localeCompare(sortKey(b));
             });
-
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-
-            let lastDate = "";
-
-            appointments.forEach(function (line) {
-                if (selectedDate !== "" && line.date !== selectedDate) {
-                    return;
-                }
-                if (selectedDate === "" && line.client && new Date(line.date + "T00:00") < today) {
-                    return;
-                }
-                let text = line;
-                if (line.client) {
-                    text = appointmentText(line);
-                }
-
-                if (line.client && line.date !== lastDate) {
-                    const dayHeading = document.createElement("li");
-                    dayHeading.textContent = formatDay(line.date);
-                    dayHeading.className = "font-bold text-accent pt-4";
-                    appointmentList.appendChild(dayHeading);
-                    lastDate = line.date;
-                }
-
-            const newAppointmentItem = document.createElement("li");
-            newAppointmentItem.textContent = text;
-            newAppointmentItem.className = "flex flex-wrap gap-2 justify-between items-center py-2 border-b border-line";
-            if (line.done) {
-                newAppointmentItem.textContent = "✓ " + text;
-                newAppointmentItem.classList.add("opacity-50");
-            }
-
-            const deleteButton = document.createElement("button");
-            deleteButton.textContent = t("delete");
-            deleteButton.className = "bg-card text-red-700 border border-line font-bold py-2 px-3 rounded-full hover:opacity-90";
-
-
-            deleteButton.addEventListener("click", function(){
-                if (confirm(t("deleteAppointmentQuestion"))) {
-                const index = appointments.indexOf(line);
-                appointments.splice(index, 1);
-                localStorage.setItem("appointments", JSON.stringify(appointments));
-
-                showAppointments();
-
-                showClients();
-                }
-            });
-
-            if (line.client) {
-                const savedClient = clients.find(function (client) {
-                    return client.id === line.clientId;
-                });
-
-                let number = "";
-                if (savedClient && savedClient.phone) {
-                    number = "52" + savedClient.phone.replace(/\D/g, '');
-                }
-
-                const remindLink = document.createElement("a");
-                remindLink.textContent = t("remind");
-                remindLink.href = "https://wa.me/" + number +"?text=" + encodeURIComponent(reminderText(line));
-                remindLink.target = "_blank";
-                remindLink.className = "ml-auto mr-2 bg-accent text-white font-bold py-2 px-3 rounded-full hover:opacity-90";
-                newAppointmentItem.appendChild(remindLink);
-
-                const editButton = document.createElement("button");
-                editButton.textContent = t("edit");
-                editButton.className = "mr-2 bg-card text-brand border border-line font-bold py-2 px-3 rounded-full hover:opacity-90";
-                editButton.addEventListener("click", function() {
-                    editAppointment(line);
-                    //cancelAppointmentButton.classList.remove("hidden");
-                    //appointmentClientInput.scrollIntoView({ block: "center" });
-                });
-
-                newAppointmentItem.appendChild(editButton);
-
-                const isTodayOrPast = new Date(line.date + "T00:00").getTime() <= today.getTime();
-                if (isTodayOrPast) {
-                    const doneButton = document.createElement("button");
-                    doneButton.textContent = t("done");
-                    if (line.done) {
-                        doneButton.textContent = t("undo");
-                    }
-                    doneButton.className = "mr-2 bg-brand text-white dark:hover:bg-[#6D28D9] font-bold py-2 px-3 rounded-full hover:opacity-90";
-                    doneButton.addEventListener("click", function () {
-                        line.done = !line.done;
-                        localStorage.setItem("appointments", JSON.stringify(appointments));
-                        showAppointments();
-                    });
-                    newAppointmentItem.appendChild(doneButton);
-                }
-
-            }
-
-            newAppointmentItem.appendChild(deleteButton);
-
-            appointmentList.appendChild(newAppointmentItem);
-            });
-
-            if (appointmentList.children.length === 0) {
-                const emptyMessage = document.createElement("li");
-                emptyMessage.textContent = t("noAppointments");
-                emptyMessage.className = "text-gray-500 py-4";
-                appointmentList.appendChild(emptyMessage);
-            }
             showCalendar();
-
             showWeek();
         }
 
@@ -1070,19 +1041,15 @@
                     cell.className = "min-h-16 rounded-md border-2 border-accent bg-card p-1 text-xs font-bold text-accent flex flex-col gap-0.5";
                 }
 
-                if (cellDate === selectedDate) {
-                    cell.classList.add("ring-2", "ring-brand");
-                }
-
                 const dayAppointments = appointments.filter(function (appointment) {
                     return appointment.date === cellDate;
                 });
                 dayAppointments.forEach(function (appointment) {
                     const time = document.createElement("span");
                     time.textContent = prettyTime(appointment.start).split(" ")[0];
-                    time.className = "text-[10px] font-normal text-center rounded bg-accent/10 text-accent";
-                    if (appointment.done) {
-                        time.className = "text-[10px] font-normal text-center rounded bg-gray-100 text-gray-400 line-through";
+                     time.className = "text-[10px] font-normal text-center rounded border-l-2 " + (statusColors[appointment.status] || statusColors.confirmed);
+                    if (appointment.status === "paid") {
+                        //time.className = "text-[10px] font-normal text-center rounded border " + (statusColors[appointment.status] || statsusColors.confirmed);
                             if (appointment.price > 0) {
                                 monthMoney += appointment.price;
                             } else {
@@ -1099,22 +1066,14 @@
                 });
 
                 cell.addEventListener("click", function () {
-                   pickDay(cellDate);
+                   shownWeek = new Date(cellDate + "T00:00");
+                   shownWeek.setDate(shownWeek.getDate() - (shownWeek.getDay() + 6) % 7);
+                   showWeek();
+                   weekViewButton.click()
                 });
                 calendar.appendChild(cell);
             }
             monthTotal.textContent = t("monthTotal") + ": $" + monthMoney.toFixed(2);
-        }
-
-        function pickDay(date) {
-            if (selectedDate === date) {
-                selectedDate = "";
-                bookDayButton.classList.add("hidden");
-            } else {
-                selectedDate = date;
-                bookDayButton.classList.remove("hidden");
-            }
-            showAppointments();
         }
 
         function showWeek() {
@@ -1156,10 +1115,6 @@
                     times.className = "flex-1 min-w-0 min-h-14 flex flex-col gap-1 rounded-lg p-1 bg-card border-2 border-accent";
                 }
 
-                if (cellDate === selectedDate) {
-                    times.classList.add("ring-2", "ring-brand");
-                }
-
                 const dayName = document.createElement("span");
                 dayName.textContent = dayNames[i];
                 dayName.className = "text-xs font-bold";
@@ -1186,15 +1141,21 @@
                 }
 
                 dayAppointments.forEach(function (appointment) {
-                    addFreeBlock(times, cellDate, freeFrom, appointment.start);
-                    if (appointment.end > freeFrom) {
-                        freeFrom = appointment.end;
+                    if (appointment.status !== "cancelled") {
+                        addFreeBlock(times, cellDate, freeFrom, appointment.start);
+                        if (appointment.end > freeFrom) {
+                            freeFrom = appointment.end;
+                        }
                     }
                     const block = document.createElement("div");
-                    block.className = "rounded-md px-2 py-1 text-sm bg-card";
+                    block.className = "rounded-md border-l-4 px-2 py-1 text-sm " + (statusColors[appointment.status] || statusColors.confirmed);
+                    if (appointment.status === "cancelled") {
+                        block.classList.add("order-last");
+                    }
+                    /*block.className = "rounded-md px-2 py-1 text-sm bg-card";
                     if (cellDate === todayString) {
                         block.className = "rounded-md px-2 py-1 text-sm bg-surface";
-                    }
+                    }*/
 
                     const top = document.createElement("div");
                     top.className = "flex justify-between gap-2";
@@ -1229,9 +1190,9 @@
                         editAppointment(appointment);
                     });*/
 
-                    if (appointment.done) {
+                    if (appointment.status === "paid") {
                         time.textContent = "✓ " + time.textContent;
-                        block.classList.add("opacity-50");
+                        //block.classList.add("opacity-50");
                     }
                     block.addEventListener("click", function (event) {
                         event.stopPropagation();
@@ -1242,10 +1203,6 @@
                 addFreeBlock(times, cellDate, freeFrom, dayEnd);
 
                 row.appendChild(times);
-
-                row.addEventListener("click", function () {
-                    pickDay(cellDate);
-                });
 
                 weekCalendar.appendChild(row);
             }
@@ -1288,13 +1245,6 @@
             weekViewButton.className = "flex-1 py-2 rounded-full font-bold bg-brand text-white dark:hover:bg-[#6D28D9]";
             monthViewButton.className = "flex-1 py-2 rounded-full font-bold bg-card text-brand border border-line";
         });
-        
-        bookDayButton.addEventListener("click", function () {
-            appointmentDateInput.value = selectedDate;
-            openSheet();
-            //appointmentClientInput.scrollIntoView({ block: "center" });
-            //appointmentClientInput.focus();
-        });
 
         addAppointmentButton.addEventListener("click", function (event) {
             event.preventDefault();
@@ -1332,10 +1282,10 @@
                 const endTime = endHours + ":" + endMins;
 
                 const clash = appointments.find(function (other) {
-                    return other !== editingAppointment && other.date === date && startMinutes < toMinutes(other.end) && endMinutes > toMinutes(other.start);
+                    return other !== editingAppointment && other.status !== "cancelled" && other.date === date && startMinutes < toMinutes(other.end) && endMinutes > toMinutes(other.start);
                 });
 
-                if (clash) {
+                if (clash && chosenStatus !== "cancelled") {
                     const addAnyway = confirm(t("overlapsWith") + " " + appointmentText(clash) + ". " + t("addAnyway"));
                     if (!addAnyway) {
                         return;
@@ -1357,7 +1307,8 @@
                     start: time,
                     end: endTime,
                     price: parseFloat(price) || 0,
-                    deposit: parseFloat(deposit) || 0
+                    deposit: parseFloat(deposit) || 0,
+                    status: chosenStatus
                 };
 
                 let depositText;
@@ -1374,7 +1325,7 @@
                 if (editingAppointment) {
                     const index = appointments.indexOf(editingAppointment);
                     appointment.id = editingAppointment.id;
-                    appointment.done = editingAppointment.done;
+                    //appointment.status = editingAppointment.status;
                     appointments[index] = appointment;
                     editingAppointment = null;
                     addAppointmentButton.textContent = t("addAppointment");
@@ -1880,7 +1831,7 @@
 
             hero.style.height = newHeight + "px";
             hero.style.opacity = 1 - (shrinkPercent * 0.6)
-        })
+        });
     </script>
 </body>
 </html>
