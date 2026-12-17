@@ -105,6 +105,7 @@
 
             <label for="appointment-date" data-text="date">Date / Fecha:</label>
             <input type="date" id="appointment-date" class="w-full border border-line rounded-lg p-3 dark:bg-card">
+        <div id="day-buttons" class="grid grid-cols-7 gap-1"></div>
 
             <label for="appointment-time" data-text="time">Time / Hora:</label>
             <input type="time" id="appointment-time" class="w-full border border-line rounded-lg p-3 dark:bg-card">
@@ -523,6 +524,19 @@
             return 0;
         }
 
+        function chosenDuration() {
+            let total = 0;
+            document.querySelectorAll(".service-box").forEach(function (box) {
+                const chosenService = services.find(function (item) {
+                    return item.name === box.value;
+                });
+                if (chosenService) {
+                    total += chosenService.duration;
+                }
+            });
+            return total;
+        }
+
         const totalProfitDisplay = document.getElementById("total-profit");
 
         //----- Client -----
@@ -704,6 +718,7 @@
         const appointmentDateInput = document.getElementById("appointment-date");
         const appointmentTimeInput = document.getElementById("appointment-time");
         const timeButtons = document.getElementById("time-buttons");
+        const dayButtons = document.getElementById("day-buttons");
         const appointmentDepositInput = document.getElementById("appointment-deposit");
         const appointmentPriceInput = document.getElementById("appointment-price");
         const appointmentError = document.getElementById("appointment-error");
@@ -797,6 +812,13 @@
                 button.type = "button";
                 button.textContent = prettyTime(time);
                 button.className = "rounded-full border border-line bg-card py-2 text-sm font-bold";
+                const booked = appointments.find(function (other) {
+                    return other !== editingAppointment && other.status !== "cancelled" && other.date === appointmentDateInput.value && minutes >= toMinutes(other.start) && minutes < toMinutes(other.end);
+                });
+                if (booked) {
+                    button.disabled = true;
+                    button.classList.add("opacity-40");
+                }
                 if (time === appointmentTimeInput.value) {
                     button.className = "rounded-full border border-brand bg-brand text-white py-2 text-sm font-bold";
                 }
@@ -808,7 +830,40 @@
             }
         }
 
+        function showDayButtons() {
+            dayButtons.textContent = "";
+            const dayNames = t("dayNames");
+            for (let i = 0; i < 7; i++) {
+                const day = new Date();
+                day.setDate(day.getDate() + i);
+                const date = dateString(day.getFullYear(), day.getMonth(), day.getDate());
+                const button = document.createElement("button");
+                button.type = "button";
+                const dayName = document.createElement("span");
+                dayName.textContent = dayNames[(day.getDay() + 6) % 7];
+                dayName.className = "text-xs font-bold";
+                button.appendChild(dayName);
+
+                const dayNumber = document.createElement("span");
+                dayNumber.textContent = day.getDate();
+                dayNumber.className = "text-xl font-bold leading-none";
+                button.appendChild(dayNumber);
+                button.className = "rounded-xl border border-line bg-card py-2 flex flex-col items-center";
+                if (date === appointmentDateInput.value) {
+                    button.className = "rounded-xl border border-brand bg-brand text-white py-2 flex flex-col items-center";
+                }
+                button.addEventListener("click", function () {
+                    appointmentDateInput.value = date;
+                    showDayButtons();
+                    showTimeButtons();
+                });
+                dayButtons.appendChild(button);
+            }
+        }
+
         appointmentTimeInput.addEventListener("change", showTimeButtons);
+        appointmentDateInput.addEventListener("change", showTimeButtons);
+        appointmentDateInput.addEventListener("change", showDayButtons);
 
         function openSheet() {
             appointmentSheet.classList.remove("hidden");
@@ -823,6 +878,7 @@
                 sheetTitle.textContent = t("newAppointment");
             }
             showStatusChips();
+            showDayButtons();
             showTimeButtons();
             sheetPanel.scrollTop = 0;
         }
@@ -864,6 +920,8 @@
         const newAppointmentButton = document.getElementById("new-appointment-button");
 
         newAppointmentButton.addEventListener("click", function () {
+            const now = new Date();
+            appointmentDateInput.value = dateString(now.getFullYear(), now.getMonth(), now.getDate());
             openSheet();
         });
 
@@ -1261,13 +1319,7 @@
             const price = appointmentPriceInput.value;
 
             if (client !== "" && serviceNames.length > 0 && date !== "" && time !== "") {
-                let totalDuration = 0;
-                serviceNames.forEach(function (name) {
-                    const chosenService = services.find(function (item) {
-                        return item.name === name;
-                    });
-                    totalDuration += chosenService.duration;
-                });
+                const totalDuration = chosenDuration();
 
                 const startMinutes = toMinutes(time);
                 const endMinutes = startMinutes + totalDuration;
