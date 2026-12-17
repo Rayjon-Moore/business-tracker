@@ -180,6 +180,9 @@
             <summary id="clients-summary" class="cursor-pointer bg-card text-brand border border-line font-bold py-2 px-4 rounded-lg">Saved clients / Clientes guardados</summary>
             <ul id="client-list"></ul>
         </details>
+        <button type="button" id="backup-button" data-text="backup" class="mt-4 w-full bg-card text-brand border border-line font-bold py-2 px-4 rounded-full hover:opacity-90">⬇ Download backup / Descargar copia de seguridad</button>
+        <label for="restore-input" data-text="restore" class="mt-2 block w-full text-center cursor-pointer bg-card text-brand border border-line font-bold py-2 px-4 rounded-full hover:opacity-90">⬆ Restore backup / Restaurar copia de seguridad</label>
+        <input type="file" id="restore-input" accept=".json" class="hidden">    
     </section>
 
 
@@ -281,6 +284,9 @@
                 dayNames: ["MO", "TU", "WE", "TH", "FR", "SA", "SU"],
                 clients: "Clients",
                 savedClients: "Saved Clients",
+                backup: "⬇ Download backup",
+                restore: "⬆ Restore backup",
+                notBackup: "This file isn't an Abant backup.",                
                 clientName: "Client name",
                 phone: "Phone",
                 notes: "Notes",
@@ -356,6 +362,9 @@
                 dayNames: ["LU", "MA", "MI", "JU", "VI", "SA", "DO"],
                 clients: "Clientes",
                 savedClients: "Clientes guardados",
+                backup: "⬇ Descargar copia de seguridad",
+                restore: "⬆ Restaurar copia de seguridad",
+                notBackup: "Este archivo no es una copia de seguridad de Abant.",
                 clientName: "Nombre del cliente",
                 phone: "Teléfono",
                 notes: "Notas",
@@ -806,6 +815,10 @@
 
         function showTimeButtons() {
             timeButtons.textContent = "";
+            const duration = Math.max(chosenDuration(), 30);
+            const now = new  Date();
+            const todayString = dateString(now.getFullYear(), now.getMonth(), now.getDate());
+            const nowMinutes = now.getHours() * 60 + now.getMinutes();
             for(let minutes = toMinutes(dayStart); minutes < toMinutes(dayEnd); minutes += 30) {
                 const time = timeString(Math.floor(minutes / 60), minutes % 60);
                 const button = document.createElement("button");
@@ -813,14 +826,18 @@
                 button.textContent = prettyTime(time);
                 button.className = "rounded-full border border-line bg-card py-2 text-sm font-bold";
                 const booked = appointments.find(function (other) {
-                    return other !== editingAppointment && other.status !== "cancelled" && other.date === appointmentDateInput.value && minutes >= toMinutes(other.start) && minutes < toMinutes(other.end);
+                    return other !== editingAppointment && other.status !== "cancelled" && other.date === appointmentDateInput.value && minutes < toMinutes(other.end) && minutes + duration > toMinutes(other.start);
                 });
-                if (booked) {
+                const past = appointmentDateInput.value === todayString && minutes < nowMinutes;
+                if (booked || past) {
                     button.disabled = true;
                     button.classList.add("opacity-40");
                 }
                 if (time === appointmentTimeInput.value) {
                     button.className = "rounded-full border border-brand bg-brand text-white py-2 text-sm font-bold";
+                }
+                if (time === appointmentTimeInput.value && booked) {
+                    button.className = "rounded-full border border-red-600 bg-card text-red-600 py-2 text-sm font-bold";
                 }
                 button.addEventListener("click", function () {
                     appointmentTimeInput.value = time;
@@ -864,6 +881,8 @@
         appointmentTimeInput.addEventListener("change", showTimeButtons);
         appointmentDateInput.addEventListener("change", showTimeButtons);
         appointmentDateInput.addEventListener("change", showDayButtons);
+        appointmentServiceInput.addEventListener("change", showTimeButtons);
+        extraServices.addEventListener("change", showTimeButtons);
 
         function openSheet() {
             appointmentSheet.classList.remove("hidden");
@@ -1835,6 +1854,43 @@
             const profit = totalIncome - totalExpense;
             totalProfitDisplay.textContent = profit.toFixed(2);
         }
+
+        // ----- Backup -----
+        const backupButton = document.getElementById("backup-button");
+
+        backupButton.addEventListener("click", function () {
+            const backup = {
+                clients: clients,
+                appointments: appointments,
+                money: moneyEntries,
+                expenses: expenseEntries,
+                stock: stockItems,
+                myServices: myServices
+            };
+            const text = JSON.stringify(backup);
+            const file = new Blob([text]);
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(file);
+            link.download = "abant-backup.json";
+            link.click();
+        });
+
+        const restoreInput = document.getElementById("restore-input");
+
+        restoreInput.addEventListener("change", function () {
+            const file = restoreInput.files[0];
+            const reader = new FileReader();
+            reader.addEventListener("load", function () {
+                const backup = JSON.parse(reader.result);
+                
+                if(!backup.clients) {
+                    alert(t("notBackup"));
+                    return;
+                }
+                console.log(backup);
+            })
+            reader.readAsText(file);
+        });
 
         // ----- Pages -----
         function showPage(name) {
