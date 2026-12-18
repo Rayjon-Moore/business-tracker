@@ -286,7 +286,8 @@
                 savedClients: "Saved Clients",
                 backup: "⬇ Download backup",
                 restore: "⬆ Restore backup",
-                notBackup: "This file isn't an Abant backup.",                
+                notBackup: "This file isn't an Abant backup.",
+                restoreQuestion: "Replace all your data with this backup?",                
                 clientName: "Client name",
                 phone: "Phone",
                 notes: "Notes",
@@ -365,6 +366,7 @@
                 backup: "⬇ Descargar copia de seguridad",
                 restore: "⬆ Restaurar copia de seguridad",
                 notBackup: "Este archivo no es una copia de seguridad de Abant.",
+                restoreQuestion: "¿Reemplazar todos tus datos con esta copia de seguridad?",
                 clientName: "Nombre del cliente",
                 phone: "Teléfono",
                 notes: "Notas",
@@ -1887,7 +1889,15 @@
                     alert(t("notBackup"));
                     return;
                 }
-                console.log(backup);
+                if (confirm(t("restoreQuestion"))) {
+                    localStorage.setItem("clients", JSON.stringify(backup.clients || []));
+                    localStorage.setItem("appointments", JSON.stringify(backup.appointments || []));
+                    localStorage.setItem("money", JSON.stringify(backup.money || []));
+                    localStorage.setItem("expenses", JSON.stringify(backup.expenses || []));
+                    localStorage.setItem("stock", JSON.stringify(backup.stock || []));
+                    localStorage.setItem("myServices", JSON.stringify(backup.myServices || []));
+                    location.reload();
+                } 
             })
             reader.readAsText(file);
         });
