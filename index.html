@@ -148,7 +148,7 @@
             <p id="month-total" class="mt-3 text-center font-bold text-brand"></p>
         </div>
         <div id="week-view">
-            <div class="flex items-center justify-between mt-3 mb-3">
+            <div class="hidden flex items-center justify-between mt-3 mb-3">
                 <button id="previous-week" class="w-10 h-10 rounded-full border border-line bg-card text-brand font-bold">‹</button>
                 <h3 id="week-title" class="font-bold text-accent text-center"></h3>
                 <button id="next-week" class="w-10 h-10 rounded-full border border-line bg-card text-brand font-bold">›</button>
@@ -723,6 +723,8 @@
         const weekView = document.getElementById("week-view");
         let shownWeek = new Date();
         shownWeek.setDate(shownWeek.getDate() - (shownWeek.getDay() + 6) % 7);
+        const today = new Date();
+        let shownDay = dateString(today.getFullYear(), today.getMonth(), today.getDate());
         const cancelAppointmentButton = document.getElementById("cancel-appointment-button");
         const appointmentClientInput = document.getElementById("appointment-client");
         const appointmentServiceInput = document.getElementById("appointment-service");
@@ -1120,6 +1122,10 @@
                     cell.className = "min-h-16 rounded-md border-2 border-accent bg-card p-1 text-xs font-bold text-accent flex flex-col gap-0.5";
                 }
 
+                if (cellDate === shownDay) {
+                    cell.className = "min-h-16 rounded-md border-2 border-ink bg-gray-100 p-1 text-xs font-bold flex flex-col gap-0.5";
+                }
+
                 const dayAppointments = appointments.filter(function (appointment) {
                     return appointment.date === cellDate;
                 });
@@ -1147,7 +1153,9 @@
                 cell.addEventListener("click", function () {
                    shownWeek = new Date(cellDate + "T00:00");
                    shownWeek.setDate(shownWeek.getDate() - (shownWeek.getDay() + 6) % 7);
+                   shownDay = cellDate;
                    showWeek();
+                   showCalendar();
                    //weekViewButton.click()
                 });
                 calendar.appendChild(cell);
@@ -1179,6 +1187,10 @@
                 const dayDate = new Date(shownWeek);
                 dayDate.setDate(shownWeek.getDate() + i);
                 const cellDate = dateString(dayDate.getFullYear(), dayDate.getMonth(), dayDate.getDate());
+
+                if (cellDate !== shownDay) {
+                    continue;
+                }
 
                 const row = document.createElement("div");
                 row.className = "flex gap-2";
