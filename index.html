@@ -48,6 +48,9 @@
             --gray-500: 107 114 128;  /* #6B7280 */
             --red-600: 220 38 38;     /* #DC2626 */
             --red-700: 185 28 28;     /* #B91C1C */
+            --series-in: #257de0;
+            --series-out: #f47230;
+            --pie-1: #257de0; --pie-2: #f47230; --pie-3: #00b894; --pie-4: #f2a600; --pie-5: #ee7fac; --pie-6: #6a4ce2;
         }
         
         .dark {
@@ -62,6 +65,9 @@
             --gray-500: 156 163 175;  /* #9CA3AF cool grey */
             --red-600: 248 113 113;   /* #F87171 */
             --red-700: 248 113 113;   /* #F87171 */
+            --series-in: #338ced;
+            --series-out: #e76624;
+            --pie-1: #338ced; --pie-2: #e76624; --pie-3: #00a888; --pie-4: #d28e05; --pie-5: #e24d8b; --pie-6: #9887ef;
             color-scheme: dark;
         }
     </style>
@@ -79,7 +85,7 @@
     </select>
     <h1 class="text-3xl font-extrabold tracking-tight text-center text-white drop-shadow-lg px-4">Abant<span class="text-[#8250F8]">.</span></h1>
   </div>
-    <p><a href="https://wa.me/523318527628?text=Hi!%20can%20I%20book%20an%20appointment." target="_blank">Book via WhatsApp / Reservar por WhatsApp</a></p>
+    <p><a id="whatsapp-booking" href="https://wa.me/523318527628?text=Hi!%20can%20I%20book%20an%20appointment." target="_blank" data-text="bookWhatsApp">Book via WhatsApp / Reservar por WhatsApp</a></p>
 
     <section data-page="appointments" class="bg-surface rounded-xl shadow-md dark:border dark:border-line p-6 mb-6 max-w-xl mx-auto">
         <h2 class="text-2xl font-bold mb-4" data-text="appointments">Appointments / Citas</h2>
@@ -96,6 +102,7 @@
 
             <label for="appointment-service" data-text="service">Service / Servicio:</label>
             <input type="search" id="service-search" autocomplete="off" placeholder="🔍 Search service / Buscar servicio" data-placeholder="searchService" class="w-full border border-line rounded-lg p-3 dark:bg-card">
+            <div id="service-results" class="flex flex-wrap gap-2 empty:hidden"></div>
             <select id="appointment-service" class="service-box w-full border border-line rounded-lg p-3 dark:bg-card">
                 <option value="" data-text="selectService">Select a service / Seleccionar un servicio ---</option>
             </select>
@@ -112,7 +119,7 @@
             <div id="time-buttons" class="grid grid-cols-4 gap-2"></div>
             <div class="grid grid-cols-2 gap-2">
                 <div class="flex flex-col gap-2">
-            <label for="appointment-price" data-text="price">price / Precio</label>
+            <label for="appointment-price" data-text="price">Price / Precio</label>
             <input type="number" id="appointment-price" min="0" step="0.01" class="w-full border border-line rounded-lg p-3 dark:bg-card">
         </div>
         <div class="flex flex-col gap-2">
@@ -122,6 +129,14 @@
     </div>
     <p data-text="status">Status / Estado de la cita</p>
     <div id="status-chips" class="grid grid-cols-2 gap-2"></div>    
+    <p data-text="productsUsed">Extra products used / Productos extra usados</p>
+    <p class="-mt-2 text-xs text-gray-500" data-text="productsUsedHint">Taken from the stock when the cita is Paid.</p>
+    <div id="extra-products" class="flex flex-wrap gap-2 empty:hidden"></div>
+    <div class="grid grid-cols-[1fr_4.5rem_3rem] gap-2">
+        <select id="extra-product-select" class="w-full min-w-0 border border-line rounded-lg p-3 dark:bg-card"></select>
+        <input type="number" id="extra-product-amount" min="1" step="1" value="1" class="w-full border border-line rounded-lg p-3 dark:bg-card">
+        <button type="button" id="add-extra-product" class="bg-card text-brand border border-line font-bold rounded-full text-xl">+</button>
+    </div>
     <div id="edit-actions" class="hidden grid grid-cols-2 gap-2">
         <a id="remind-link" target="_blank" data-text="remind" class="text-center bg-accent text-white border border-accent font-bold py-2 px-4 rounded-full hover:opacity-90">Remind / Recordar</a>
         <button type="button" id="delete-appointment-button" data-text="delete" class="w-full bg-card text-red-700 border border-line font-bold py-2 px-4 rounded-full hover:opacity-90">Delete / Eliminar</button>
@@ -177,6 +192,14 @@
     </section>
 
 
+    <section data-page="notes" class="bg-surface rounded-xl shadow-md dark:border dark:border-line p-6 mb-6 max-w-xl mx-auto">
+        <h2 class="text-2xl font-bold mb-2" data-text="notes">Notes / Notas</h2>
+        <p class="text-sm text-gray-500 mb-3" data-text="notesHint">Write anything here. Each line with a name can be saved as a client.</p>
+        <textarea id="notepad" rows="10" class="w-full border border-line rounded-lg p-3 leading-relaxed dark:bg-card"></textarea>
+        <p id="notes-saved" class="text-xs text-gray-500 mt-1 min-h-4"></p>
+        <ul id="note-lines" class="mt-3"></ul>
+    </section>
+
     <section data-page="stock" class="bg-surface rounded-xl shadow-md dark:border dark:border-line p-6 mb-6 max-w-xl mx-auto">
         <h2 class="text-2xl font-bold mb-4" data-text="stock">Stock / Inventario</h2>
         <form class="flex flex-col gap-4">
@@ -185,6 +208,9 @@
 
             <label for="stock-quantity" data-text="quantity">Quantity / Cantidad:</label>
             <input type="number" id="stock-quantity" min="0" class="w-full border border-line rounded-lg p-3 dark:bg-card">
+
+            <label for="stock-cost" data-text="paidTotal">Price paid (total, optional) / Precio pagado (total, opcional):</label>
+            <input type="number" id="stock-cost" min="0" step="0.01" class="w-full border border-line rounded-lg p-3 dark:bg-card">
 
             <button id="add-stock-button" data-text="addItem" class="w-full bg-brand text-white dark:hover:bg-[#6D28D9] font-bold py-3 px-4 rounded-full hover:opacity-90">Add item / Agregar artículo</button>
             <p id="stock-error" class="text-red-600"></p>
@@ -211,29 +237,53 @@
             <p id="service-error" class="text-red-600"></p>
         </form>
         <ul id="my-service-list" class="mt-6"></ul>
+        <a href="pro.html" data-text="marketplaceLink" class="block mt-6 text-center bg-card text-brand border border-line font-bold py-2 px-4 rounded-full hover:opacity-90">Publish my page in the Abant marketplace → / Publica tu página en el marketplace de Abant →</a>
     </section>
 
     <section data-page="money" class="bg-surface rounded-xl shadow-md dark:border dark:border-line p-6 mb-6 max-w-xl mx-auto">
-        <h2 class="text-2xl font-bold mb-4">Money / Dinero</h2>
+        <h2 class="text-2xl font-bold mb-4" data-text="money">Money / Dinero</h2>
+        <div class="flex items-center justify-between mb-4">
+            <button type="button" id="previous-stats-month" class="w-10 h-10 rounded-full border border-line bg-card text-brand font-bold">‹</button>
+            <h3 id="stats-month-title" class="font-bold text-accent text-center first-letter:uppercase"></h3>
+            <button type="button" id="next-stats-month" class="w-10 h-10 rounded-full border border-line bg-card text-brand font-bold">›</button>
+        </div>
+        <div id="stats-tiles" class="grid grid-cols-3 gap-2 mb-6"></div>
+
+        <h3 class="font-bold mb-1" data-text="last6Months">Last 6 months / Últimos 6 meses</h3>
+        <div class="flex gap-4 text-xs font-bold text-gray-500 mb-2">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm" style="background: var(--series-in)"></span><span data-text="cameIn">Came in / Entró</span></span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm" style="background: var(--series-out)"></span><span data-text="wentOut">Went out / Salió</span></span>
+        </div>
+        <div id="stats-bars" class="mb-2"></div>
+        <p class="text-xs text-gray-500 mb-4" data-text="tapMonth">Tap a month to see it.</p>
+        <table id="stats-table" class="w-full text-sm mb-6"></table>
+
+        <h3 class="font-bold mb-2" data-text="incomeByService">What the income came from / De dónde vino el dinero</h3>
+        <div id="stats-pie" class="flex items-center gap-4"></div>
+        <p id="stats-undated" class="text-xs text-gray-500 mt-4"></p>
+    </section>
+
+    <section data-page="money" class="bg-surface rounded-xl shadow-md dark:border dark:border-line p-6 mb-6 max-w-xl mx-auto">
+        <details>
+            <summary class="cursor-pointer font-bold text-brand" data-text="recordMoney">Record other income and expenses / Registrar otros ingresos y gastos</summary>
+            <p class="text-sm text-gray-500 mt-3 mb-4" data-text="recordMoneyHint">Paid citas are counted by themselves. Here you add tips, sales and expenses.</p>
+            <h3 class="font-bold mb-2" data-text="otherIncome">Other income / Otros ingresos</h3>
         <form class="flex flex-col gap-4">
-                <label for="service-select">Quick-select a service / Seleccionar servicio:</label>
+                <label for="service-select" data-text="quickService">Quick-select a service / Seleccionar servicio:</label>
     <select id="service-select" class="w-full border border-line rounded-lg p-3 dark:bg-card">
-        <option value="">Select a service / Seleccionar un servicio ---</option>
+        <option value="" data-text="selectService">Select a service / Seleccionar un servicio ---</option>
     </select>
             <label for="money-description" data-text="description">Description / Descripción:</label>
             <input type="text" id="money-description" class="w-full border border-line rounded-lg p-3 dark:bg-card">
 
             <label for="money-amount" data-text="amount">Amount / Cantidad ($):</label>
             <input type="number" id="money-amount" min="0" step="0.01" class="w-full border border-line rounded-lg p-3 dark:bg-card">
-            <button id="add-money-button" class="w-full bg-brand text-white dark:hover:bg-[#6D28D9] font-bold py-3 px-4 rounded-full hover:opacity-90">Add Transaction / Agregar Transacción</button>
+            <button id="add-money-button" data-text="addTransaction" class="w-full bg-brand text-white dark:hover:bg-[#6D28D9] font-bold py-3 px-4 rounded-full hover:opacity-90">Add Transaction / Agregar Transacción</button>
             <p id="money-error" class="text-red-600"></p>
         </form>
-        <ul id="money-list"></ul>
-        <p>Total Money / Dinero Total: $<span id="total-income">0.00</span></p>
-    </section>
-
-    <section data-page="money" class="bg-surface rounded-xl shadow-md dark:border dark:border-line p-6 mb-6 max-w-xl mx-auto">
-        <h2 class="text-2xl font-bold mb-4" data-text="expenses">Expenses / Gastos</h2>
+            <ul id="money-list"></ul>
+            <p class="mb-6"><span data-text="totalMoney">Total Money / Dinero Total</span>: $<span id="total-income">0.00</span></p>
+            <h3 class="font-bold mb-2" data-text="expenses">Expenses / Gastos</h3>
         <form class="flex flex-col gap-4">
             <label for="expense-description" data-text="description">Description / Descripción:</label>
             <input type="text" id="expense-description" class="w-full border border-line rounded-lg p-3 dark:bg-card">
@@ -243,22 +293,19 @@
             <button id="add-expense-button" data-text="addExpense" class="w-full bg-brand text-white dark:hover:bg-[#6D28D9] font-bold py-3 px-4 rounded-full hover:opacity-90">Add Expense / Agregar Gasto</button>
             <p id="expense-error" class="text-red-600"></p>
         </form>
-        <ul id="expense-list"></ul>
-        <p><span data-text="totalExpenses">Total Expenses / Gastos Totales</span>: $<span id="total-expense">0.00</span></p>
-    </section>
-
-    <section data-page="money" class="bg-surface rounded-xl shadow-md dark:border dark:border-line p-6 mb-6 max-w-xl mx-auto">
-        <h2 class="text-2xl font-bold mb-4" data-text="profit">Profit / Ganancia</h2>
-        <p><span data-text="totalProfit">Profit / Ganancia Total</span>: $<span id="total-profit">0.00</span></p>
+            <ul id="expense-list"></ul>
+            <p><span data-text="totalExpenses">Total Expenses / Gastos Totales</span>: $<span id="total-expense">0.00</span></p>
+        </details>
     </section>
 
     <nav class="fixed bottom-0 left-0 right-0 z-10 bg-card border-t border-line pt-2 pb-4">
     <div class="max-w-xl mx-auto flex justify-around">
-        <button data-show="appointments" class="flex flex-col items-center text-xs font-bold text-gray-400 px-3 py-1 rounded-xl"><span class="text-2xl">📅</span><span data-text="appointments">Appointments / Citas</span></button>
-        <button data-show="clients" class="flex flex-col items-center text-xs font-bold text-gray-400 px-3 py-1 rounded-xl"><span class="text-2xl">👤</span><span data-text="clients">Clients / Clientes</span></button>
-        <button data-show="money" class="flex flex-col items-center text-xs font-bold text-gray-400 px-3 py-1 rounded-xl"><span class="text-2xl">💰</span><span data-text="money">Money / Dinero</span></button>
-        <button data-show="stock" class="flex flex-col items-center text-xs font-bold text-gray-400 px-3 py-1 rounded-xl"><span class="text-2xl">📦</span><span data-text="stock">Stock / Inventario</span></button>
-        <button data-show="services" class="flex flex-col items-center text-xs font-bold text-gray-400 px-3 py-1 rounded-xl"><span class="text-2xl">💅</span><span data-text="services">Services / Servicios</span></button>
+        <button data-show="appointments" class="flex flex-col items-center text-xs font-bold text-gray-400 px-1.5 py-1 rounded-xl"><span class="text-2xl">📅</span><span data-text="appointments">Appointments / Citas</span></button>
+        <button data-show="clients" class="flex flex-col items-center text-xs font-bold text-gray-400 px-1.5 py-1 rounded-xl"><span class="text-2xl">👤</span><span data-text="clients">Clients / Clientes</span></button>
+        <button data-show="notes" class="flex flex-col items-center text-xs font-bold text-gray-400 px-1.5 py-1 rounded-xl"><span class="text-2xl">📝</span><span data-text="notes">Notes / Notas</span></button>
+        <button data-show="money" class="flex flex-col items-center text-xs font-bold text-gray-400 px-1.5 py-1 rounded-xl"><span class="text-2xl">💰</span><span data-text="money">Money / Dinero</span></button>
+        <button data-show="stock" class="flex flex-col items-center text-xs font-bold text-gray-400 px-1.5 py-1 rounded-xl"><span class="text-2xl">📦</span><span data-text="stock">Stock / Inventario</span></button>
+        <button data-show="services" class="flex flex-col items-center text-xs font-bold text-gray-400 px-1.5 py-1 rounded-xl"><span class="text-2xl">💅</span><span data-text="services">Services / Servicios</span></button>
     </div>
     </nav>
 
@@ -309,8 +356,6 @@
                 pending: "Pending",
                 paid: "Paid",
                 cancelled: "Cancelled",
-                month: "Month",
-                week: "Week",
                 monthTotal: "Month total",
                 money: "Money",
                 stock: "Stock",
@@ -342,11 +387,52 @@
                 stockNameError: "Please enter an item name",
                 remind: "Remind",
                 noDeposit: "No deposit",
-                free: "Free",
+                tapToBook: "Tap a free time to book a cita.",
                 deleteAppointmentQuestion: "Delete this appointment?",
                 overlapsWith: "Overlaps with:",
                 addAnyway: "Add it anyway?",
-                appointmentError: "Please fill in client, service, date and time."
+                appointmentError: "Please fill in client, service, date and time.",
+                bookWhatsApp: "Book via WhatsApp",
+                quickService: "Quick-select a service",
+                addTransaction: "Add transaction",
+                totalMoney: "Total money",
+                deleteTransactionQuestion: "Delete this transaction?",
+                notesHint: "Write anything here. Each line with a name can be saved as a client.",
+                notesSaved: "Saved on this phone ✓",
+                saveAsClient: "+ Save client",
+                alreadyClient: "✓ In clients",
+                marketplaceLink: "Publish my page in the Abant marketplace →",
+                productsUsed: "Extra products used",
+                productsUsedHint: "Taken from the stock when the cita is Paid. The products linked to each service are taken by themselves.",
+                choosProduct: "Choose a product",
+                usedIn: "Used in:",
+                addToService: "+ Use in a service",
+                useInService: "Service",
+                each: "each",
+                add: "Add",
+                last6Months: "Last 6 months",
+                cameIn: "Came in",
+                wentOut: "Went out",
+                left: "Left",
+                tapMonth: "Tap a month to see it.",
+                incomeByService: "What the income came from",
+                noIncomeMonth: "No income this month yet.",
+                otherIncome: "Other income",
+                others: "Others",
+                vs: "vs",
+                recordMoney: "Record other income and expenses",
+                recordMoneyHint: "Paid citas are counted by themselves. Here you add tips, sales and expenses.",
+                undatedNote: "{n} older entries were saved before dates were added, so they aren't in the charts.",
+                monthCol: "Month",
+                paidTotal: "Price paid (total, optional)",
+                recordPurchase: "+ Record a purchase",
+                howMany: "How many",
+                paid: "Paid ($)",
+                stockExpense: "Stock: {name} ×{count}",
+                purchaseError: "Please enter how many you bought.",
+                markDone: "Mark as done and paid",
+                undoDone: "Undo: not paid",
+                undoDoneQuestion: "Mark this cita as not paid again?"
             },
             es: {
                 // Clients
@@ -388,8 +474,6 @@
                 pending: "Pendiente",
                 paid: "Pagada",
                 cancelled: "Cancelada",
-                month: "Mes",
-                week: "Semana",
                 monthTotal: "Total del mes",
                 money: "Dinero",
                 stock: "Inventario",
@@ -421,11 +505,52 @@
                 stockNameError: "Por favor, ingresa el nombre del artículo.",
                 remind: "Recordar",
                 noDeposit: "Sin depósito",
-                free: "Libre",
+                tapToBook: "Toca una hora libre para agendar una cita.",
                 deleteAppointmentQuestion: "¿Eliminar esta cita?",
                 overlapsWith: "Se cruza con:",
                 addAnyway: "¿Agregarla de todos modos?",
-                appointmentError: "Por favor, completa cliente, servicio, fecha y hora."
+                appointmentError: "Por favor, completa cliente, servicio, fecha y hora.",
+                bookWhatsApp: "Reservar por WhatsApp",
+                quickService: "Seleccionar servicio",
+                addTransaction: "Agregar transacción",
+                totalMoney: "Dinero total",
+                deleteTransactionQuestion: "¿Eliminar esta transacción?",
+                notesHint: "Escribe lo que quieras. Cada línea con un nombre se puede guardar como cliente.",
+                notesSaved: "Guardado en este teléfono ✓",
+                saveAsClient: "+ Guardar cliente",
+                alreadyClient: "✓ En clientes",
+                marketplaceLink: "Publica tu página en el marketplace de Abant →",
+                productsUsed: "Productos extra usados",
+                productsUsedHint: "Se descuentan del inventario cuando la cita está Pagada. Los productos ligados a cada servicio se descuentan solos.",
+                choosProduct: "Elige un producto",
+                usedIn: "Se usa en:",
+                addToService: "+ Usar en un servicio",
+                useInService: "Servicio",
+                each: "c/u",
+                add: "Agregar",
+                last6Months: "Últimos 6 meses",
+                cameIn: "Entró",
+                wentOut: "Salió",
+                left: "Quedó",
+                tapMonth: "Toca un mes para verlo.",
+                incomeByService: "De dónde vino el dinero",
+                noIncomeMonth: "Todavía no hay ingresos este mes.",
+                otherIncome: "Otros ingresos",
+                others: "Otros",
+                vs: "vs",
+                recordMoney: "Registrar otros ingresos y gastos",
+                recordMoneyHint: "Las citas pagadas se cuentan solas. Aquí agregas propinas, ventas y gastos.",
+                undatedNote: "{n} registros antiguos se guardaron antes de que hubiera fechas, así que no están en las gráficas.",
+                monthCol: "Mes",
+                paidTotal: "Precio pagado (total, opcional)",
+                recordPurchase: "+ Registrar compra",
+                howMany: "Cuántos",
+                paid: "Pagado ($)",
+                stockExpense: "Inventario: {name} ×{count}",
+                purchaseError: "Por favor, escribe cuántos compraste.",
+                markDone: "Marcar como hecha y pagada",
+                undoDone: "Deshacer: no pagada",
+                undoDoneQuestion: "¿Marcar esta cita como no pagada otra vez?"
             }
         };
 
@@ -436,6 +561,8 @@
         document.querySelectorAll("[data-text]").forEach(function (element) {
             element.textContent = t(element.dataset.text);
         });
+
+        document.getElementById("whatsapp-booking").href = "https://wa.me/523318527628?text=" + encodeURIComponent(language === "es" ? "¡Hola! ¿Puedo reservar una cita?" : "Hi! Can I book an appointment?");
 
         document.querySelectorAll("[data-placeholder]").forEach(function (element) {
             element.placeholder = t(element.dataset.placeholder);
@@ -539,7 +666,10 @@
             return total;
         }
 
-        const totalProfitDisplay = document.getElementById("total-profit");
+        function todayDate() {
+            const now = new Date();
+            return dateString(now.getFullYear(), now.getMonth(), now.getDate());
+        }
 
         //----- Client -----
         const clientError = document.getElementById("client-error");
@@ -601,7 +731,7 @@
 
             clientAppointments.forEach(function (appointment) {
                 const visitLine = document.createElement("span");
-                visitLine.textContent = appointment.date + " " + prettyTime(appointment.start) + " - " + appointment.services.join(" + ");
+                visitLine.textContent = appointment.date + " " + prettyTime(appointment.start) + " - " + appointment.services.map(localName).join(" + ");
                 visitLine.className = "block text-sm text-gray-500"
                 nameSpan.appendChild(visitLine);
             });
@@ -720,6 +850,7 @@
         const extraServices = document.getElementById("extra-services");
         const addServiceButton = document.getElementById("add-service-button");
         const serviceSearchInput = document.getElementById("service-search");
+        const serviceResults = document.getElementById("service-results");
         let appointments = JSON.parse(localStorage.getItem("appointments")) || [];
         appointments.forEach(function (appointment, index) {
             if (appointment.client && !appointment.clientId) {
@@ -798,6 +929,46 @@
                 statusChips.appendChild(chip);
             });
         }
+
+        let chosenExtras = [];
+        const extraProducts = document.getElementById("extra-products");
+        const extraProductSelect = document.getElementById("extra-product-select");
+        const extraProductAmount = document.getElementById("extra-product-amount");
+
+        function showExtraProducts() {
+            extraProductSelect.textContent = "";
+            const first = document.createElement("option");
+            first.value = "";
+            first.textContent = t("choosProduct");
+            extraProductSelect.appendChild(first);
+            stockItems.forEach(function (item) {
+                const option = document.createElement("option");
+                option.value = item.id;
+                option.textContent = item.name + " (" + item.quantity + ")";
+                extraProductSelect.appendChild(option);
+            });
+            extraProducts.textContent = "";
+            chosenExtras.forEach(function (extra) {
+                const chip = document.createElement("button");
+                chip.type = "button";
+                chip.textContent = stockName(extra.stockId) + " ×" + extra.amount + "  ✕";
+                chip.className = "rounded-full border border-line bg-card py-1 px-3 text-sm font-bold";
+                chip.addEventListener("click", function () {
+                    chosenExtras.splice(chosenExtras.indexOf(extra), 1);
+                    showExtraProducts();
+                });
+                extraProducts.appendChild(chip);
+            });
+        }
+
+        document.getElementById("add-extra-product").addEventListener("click", function () {
+            if (extraProductSelect.value === "") {
+                return;
+            }
+            chosenExtras.push({ stockId: Number(extraProductSelect.value), amount: parseInt(extraProductAmount.value) || 1 });
+            extraProductAmount.value = "1";
+            showExtraProducts();
+        });
 
         function showTimeButtons() {
             timeButtons.textContent = "";
@@ -882,7 +1053,11 @@
                 chosenStatus = "confirmed";
                 sheetTitle.textContent = t("newAppointment");
             }
+            if (!editingAppointment) {
+                chosenExtras = [];
+            }
             showStatusChips();
+            showExtraProducts();
             showDayButtons();
             showTimeButtons();
             sheetPanel.scrollTop = 0;
@@ -919,6 +1094,9 @@
             }
             remindLink.href = "https://wa.me/" + number + "?text=" + encodeURIComponent(reminderText(line));
             chosenStatus = line.status;
+            chosenExtras = (line.extraProducts || []).map(function (extra) {
+                return { stockId: extra.stockId, amount: extra.amount };
+            });
             openSheet();
         }
 
@@ -932,6 +1110,7 @@
         deleteAppointmentButton.addEventListener("click", function () {
             if (confirm(t("deleteAppointmentQuestion"))) {
                 const index = appointments.indexOf(editingAppointment);
+                giveBackToStock(editingAppointment.stockUsed);
                 appointments.splice(index, 1);
                 localStorage.setItem("appointments", JSON.stringify(appointments));
                 cancelAppointmentButton.click();
@@ -955,7 +1134,7 @@
             if (appointment.deposit > 0) {
                 depositText = t("deposit") + ": $" + appointment.deposit.toFixed(2);
             }
-            return prettyTime(appointment.start) + " - " + prettyTime(appointment.end) + " - " + clientName(appointment) + " - " + appointment.services.join(" + ") + " - " + depositText;
+            return prettyTime(appointment.start) + " - " + prettyTime(appointment.end) + " - " + clientName(appointment) + " - " + appointment.services.map(localName).join(" + ") + " - " + depositText;
         }
 
         function toMinutes(time) {
@@ -981,45 +1160,6 @@
 
         const dayStart = "08:00";
         const dayEnd = "20:00";
-
-        function addFreeBlock(times, date, from, to) {
-            const minutes = toMinutes(to) - toMinutes(from);
-            if (minutes < 30) {
-                return;
-            }
-
-            let length = "";
-            if (minutes >= 60) {
-                length = Math.floor(minutes / 60) + " h ";
-            }
-
-            if (minutes % 60 > 0) {
-                length = length + (minutes % 60) + " min";
-            }
-
-            const free = document.createElement("div");
-            free.className = "cursor-pointer rounded-md px-2 py-0.5 text-xs font-bold flex justify-between gap-2 border border-dashed border-gray-300 text-gray-500 dark:border-line";
-            //free.className = "cursor-pointer rounded-md px-2 py-0.5 text-xs font-bold flex justify-between gap-2 border border-dashed border-green-600/40 bg-green-50 text-green-800 dark:bg-green-500/10 dark:text-green-300 dark:border-green-400/30";
-
-            const label = document.createElement("span");
-            label.textContent = "+ " + t("free") + ": " + prettyTime(from) + " - " + prettyTime(to);
-            free.appendChild(label);
-
-            const lengthSpan = document.createElement("span");
-            lengthSpan.textContent = length;
-            free.appendChild(lengthSpan);
-
-            free.addEventListener("click", function (event) {
-                event.stopPropagation();
-                appointmentDateInput.value = date;
-                appointmentTimeInput.value = from;
-                openSheet();
-                //appointmentClientInput.scrollIntoView({ block: "center" });
-                //appointmentClientInput.focus();
-            });
-           
-            times.appendChild(free);
-        }
 
         function sortKey(appointment) {
             if (appointment.client) {
@@ -1146,116 +1286,197 @@
             const now = new Date();
             const todayString = dateString(now.getFullYear(), now.getMonth(), now.getDate());
             const nowMinutes = now.getHours() * 60 + now.getMinutes();
-            const nextHalfHour = Math.ceil(nowMinutes / 30) * 30;
-            const nowTime = timeString(Math.floor(nextHalfHour / 60), nextHalfHour % 60);
-            const dayNames = t("dayNames");
             const dayDate = new Date(shownDay + "T00:00");
-            const cellDate = shownDay;
+            const hourHeight = 56;
 
-            const row = document.createElement("div");
-            row.className = "flex gap-2";
+            const heading = document.createElement("h3");
+            heading.textContent = dayDate.toLocaleDateString(t("locale"), { weekday: "long", day: "numeric", month: "long" });
+            heading.className = "font-bold text-accent mb-1 first-letter:uppercase";
+            dayList.appendChild(heading);
 
-            const badge = document.createElement("div");
-            badge.className = "w-12 shrink-0 rounded-lg flex flex-col items-center justify-center py-2 bg-card border border-line text-brand";
-
-            const times = document.createElement("div");
-            times.className = "flex-1 min-w-0 min-h-14 flex flex-col gap-1 rounded-lg p-1 bg-card/60 border border-line";
-
-            if (cellDate === todayString) {
-                badge.className = "w-12 shrink-0 rounded-lg flex flex-col items-center justify-center py-2 bg-accent text-white";
-                times.className = "flex-1 min-w-0 min-h-14 flex flex-col gap-1 rounded-lg p-1 bg-card border-2 border-accent";
-            }
-
-            const dayName = document.createElement("span");
-            dayName.textContent = dayNames[(dayDate.getDay() + 6) % 7];
-            dayName.className = "text-xs font-bold";
-            badge.appendChild(dayName);
-
-            const dayNumber = document.createElement("span");
-            dayNumber.textContent = dayDate.getDate();
-            dayNumber.className = "text-xl font-bold leading-none";
-            badge.appendChild(dayNumber);
-            row.appendChild(badge);
+            const hint = document.createElement("p");
+            hint.textContent = t("tapToBook");
+            hint.className = "text-xs text-gray-500 mb-3";
+            dayList.appendChild(hint);
 
             const dayAppointments = appointments.filter(function (appointment) {
-                return appointment.date === cellDate;
+                return appointment.date === shownDay;
+            });
+            const active = dayAppointments.filter(function (appointment) {
+                return appointment.status !== "cancelled";
+            });
+            const cancelled = dayAppointments.filter(function (appointment) {
+                return appointment.status === "cancelled";
             });
 
-            let freeFrom = dayStart;
-
-            if (cellDate < todayString) {
-                freeFrom = dayEnd;
+            // the timeline runs 8 am to 8 pm, longer if a cita starts earlier or ends later
+            let firstMinute = toMinutes(dayStart);
+            let lastMinute = toMinutes(dayEnd);
+            active.forEach(function (appointment) {
+                firstMinute = Math.min(firstMinute, Math.floor(toMinutes(appointment.start) / 60) * 60);
+                lastMinute = Math.max(lastMinute, Math.ceil(toMinutes(appointment.end) / 60) * 60);
+            });
+            function topOf(minutes) {
+                return (minutes - firstMinute) / 60 * hourHeight;
             }
 
-            if (cellDate === todayString && nowTime > freeFrom) {
-                freeFrom = nowTime;
+            const timeline = document.createElement("div");
+            timeline.id = "timeline";
+            timeline.className = "relative select-none";
+            timeline.style.height = topOf(lastMinute) + "px";
+
+            // half-hour slots she can tap to book (not in the past)
+            for (let minutes = firstMinute; minutes < lastMinute; minutes += 30) {
+                const time = timeString(Math.floor(minutes / 60), minutes % 60);
+                const slot = document.createElement("div");
+                slot.dataset.time = time;
+                slot.style.top = topOf(minutes) + "px";
+                slot.style.height = hourHeight / 2 + "px";
+                const past = shownDay < todayString || (shownDay === todayString && minutes + 30 <= nowMinutes);
+                if (past) {
+                    slot.className = "absolute left-12 right-0 bg-gray-100/70";
+                } else {
+                    slot.className = "time-slot absolute left-12 right-0 cursor-pointer hover:bg-accent/10";
+                    slot.addEventListener("click", function () {
+                        appointmentDateInput.value = shownDay;
+                        appointmentTimeInput.value = time;
+                        openSheet();
+                    });
+                }
+                timeline.appendChild(slot);
             }
 
-            dayAppointments.forEach(function (appointment) {
-                if (appointment.status !== "cancelled") {
-                    addFreeBlock(times, cellDate, freeFrom, appointment.start);
-                    if (appointment.end > freeFrom) {
-                        freeFrom = appointment.end;
+            // hour lines and labels
+            for (let minutes = firstMinute; minutes <= lastMinute; minutes += 60) {
+                const line = document.createElement("div");
+                line.className = "absolute left-12 right-0 border-t border-line pointer-events-none";
+                line.style.top = topOf(minutes) + "px";
+                timeline.appendChild(line);
+
+                const label = document.createElement("span");
+                label.textContent = prettyTime(timeString(Math.floor(minutes / 60), 0)).replace(":00", "");
+                label.className = "absolute left-0 w-10 text-right text-[11px] text-gray-500 -translate-y-1/2 pointer-events-none";
+                label.style.top = topOf(minutes) + "px";
+                timeline.appendChild(label);
+            }
+
+            // citas that overlap share the width side by side
+            const groups = [];
+            active.forEach(function (appointment) {
+                const group = groups[groups.length - 1];
+                if (group && toMinutes(appointment.start) < group.end) {
+                    group.items.push(appointment);
+                    group.end = Math.max(group.end, toMinutes(appointment.end));
+                } else {
+                    groups.push({ items: [appointment], end: toMinutes(appointment.end) });
+                }
+            });
+            groups.forEach(function (group) {
+                const columnEnds = [];
+                const columnOf = new Map();
+                group.items.forEach(function (appointment) {
+                    let column = columnEnds.findIndex(function (end) {
+                        return end <= toMinutes(appointment.start);
+                    });
+                    if (column === -1) {
+                        column = columnEnds.length;
                     }
-                }
-                const block = document.createElement("div");
-                block.className = "rounded-md border-l-4 px-2 py-1 text-sm " + (statusColors[appointment.status] || statusColors.confirmed);
-                if (appointment.status === "cancelled") {
-                    block.classList.add("order-last");
-                }
-                /*block.className = "rounded-md px-2 py-1 text-sm bg-card";
-                if (cellDate === todayString) {
-                    block.className = "rounded-md px-2 py-1 text-sm bg-surface";
-                }*/
-
-                const top = document.createElement("div");
-                top.className = "flex justify-between gap-2";
-
-                const time = document.createElement("span");
-                //time.textContent = appointment.start + "–" + appointment.end;
-                time.textContent = prettyTime(appointment.start) + " - " + prettyTime(appointment.end);
-                time.className = "font-bold whitespace-nowrap";
-                //time.className = "font-bold";
-                top.appendChild(time);
-
-                const name = document.createElement("span");
-                name.textContent = clientName(appointment);
-                name.className = "truncate";
-                top.appendChild(name);
-                block.appendChild(top);
-
-                const spanishNames = appointment.services.map(function (service) {
-                    return localName(service);
-                    //return service.split(" / ").pop();
+                    columnEnds[column] = toMinutes(appointment.end);
+                    columnOf.set(appointment, column);
                 });
-                const details = document.createElement("div");
-                details.textContent = spanishNames.join(" + ");
-                if (appointment.deposit > 0) {
-                    details.textContent += " · Dep. $" + appointment.deposit;
-                }
-                details.className = "text-xs text-gray-500 truncate";
-                block.appendChild(details);
-
-                /*block.addEventListener("click", function (event) {
-                    event.stopPropagation();
-                    editAppointment(appointment);
-                });*/
-
-                if (appointment.status === "paid") {
-                    time.textContent = "✓ " + time.textContent;
-                    //block.classList.add("opacity-50");
-                }
-                block.addEventListener("click", function (event) {
-                    event.stopPropagation();
-                    editAppointment(appointment)
+                group.items.forEach(function (appointment) {
+                    const block = appointmentBlock(appointment);
+                    const width = 100 / columnEnds.length;
+                    block.classList.remove("relative");
+                    block.classList.add("absolute");
+                    block.style.top = topOf(toMinutes(appointment.start)) + 1 + "px";
+                    block.style.height = Math.max((toMinutes(appointment.end) - toMinutes(appointment.start)) / 60 * hourHeight - 2, 24) + "px";
+                    block.style.left = "calc(3rem + (100% - 3rem) * " + (columnOf.get(appointment) * width / 100) + " + 2px)";
+                    block.style.width = "calc((100% - 3rem) * " + (width / 100) + " - 4px)";
+                    timeline.appendChild(block);
                 });
-                times.appendChild(block);
             });
-            addFreeBlock(times, cellDate, freeFrom, dayEnd);
 
-            row.appendChild(times);
+            // a red line at the current time
+            if (shownDay === todayString && nowMinutes >= firstMinute && nowMinutes <= lastMinute) {
+                const nowLine = document.createElement("div");
+                nowLine.id = "now-line";
+                nowLine.className = "absolute left-10 right-0 border-t-2 border-red-600 pointer-events-none z-10";
+                nowLine.style.top = topOf(nowMinutes) + "px";
+                timeline.appendChild(nowLine);
+            }
 
-            dayList.appendChild(row);
+            dayList.appendChild(timeline);
+
+            if (cancelled.length > 0) {
+                const cancelledTitle = document.createElement("p");
+                cancelledTitle.textContent = t("cancelled");
+                cancelledTitle.className = "mt-4 mb-1 text-xs font-bold text-gray-500";
+                dayList.appendChild(cancelledTitle);
+                cancelled.forEach(function (appointment) {
+                    const block = appointmentBlock(appointment);
+                    block.classList.add("mb-1");
+                    dayList.appendChild(block);
+                });
+            }
+        }
+
+        function appointmentBlock(appointment) {
+            const block = document.createElement("div");
+            block.className = "cursor-pointer rounded-md border-l-4 px-2 py-1 text-xs overflow-hidden " + (statusColors[appointment.status] || statusColors.confirmed);
+
+            const name = document.createElement("div");
+            name.textContent = clientName(appointment);
+            name.className = "font-bold truncate";
+            block.appendChild(name);
+
+            const time = document.createElement("div");
+            time.textContent = prettyTime(appointment.start) + " - " + prettyTime(appointment.end);
+            time.className = "truncate";
+            block.appendChild(time);
+
+            const details = document.createElement("div");
+            details.textContent = appointment.services.map(localName).join(" + ");
+            if (appointment.deposit > 0) {
+                details.textContent += " · Dep. $" + appointment.deposit;
+            }
+            details.className = "text-gray-500 truncate";
+            block.appendChild(details);
+
+            block.addEventListener("click", function (event) {
+                event.stopPropagation();
+                editAppointment(appointment);
+            });
+
+            // one tap to mark the cita as done and paid (tap again to undo)
+            if (appointment.status !== "cancelled") {
+                const done = appointment.status === "paid";
+                const doneButton = document.createElement("button");
+                doneButton.type = "button";
+                doneButton.textContent = "✓";
+                doneButton.title = done ? t("undoDone") : t("markDone");
+                doneButton.className = "done-button absolute top-1 right-1 w-6 h-6 rounded-full text-sm font-bold leading-none flex items-center justify-center " + (done ? "bg-emerald-500 text-white" : "bg-card border border-emerald-500 text-emerald-600");
+                doneButton.addEventListener("click", function (event) {
+                    event.stopPropagation();
+                    if (done) {
+                        if (!confirm(t("undoDoneQuestion"))) {
+                            return;
+                        }
+                        giveBackToStock(appointment.stockUsed);
+                        appointment.stockUsed = [];
+                        appointment.status = "confirmed";
+                    } else {
+                        appointment.status = "paid";
+                        appointment.stockUsed = takeFromStock(productsFor(appointment));
+                    }
+                    localStorage.setItem("appointments", JSON.stringify(appointments));
+                    showAppointments();
+                    updateProfit();
+                });
+                block.classList.add("relative", "pr-8");
+                block.appendChild(doneButton);
+            }
+            return block;
         }
 
         showAppointments();
@@ -1328,13 +1549,20 @@
                     end: endTime,
                     price: parseFloat(price) || 0,
                     deposit: parseFloat(deposit) || 0,
-                    status: chosenStatus
+                    status: chosenStatus,
+                    extraProducts: chosenExtras
                 };
+
+                // stock: give back what this cita took before, then take again if it is Paid now
+                if (editingAppointment) {
+                    giveBackToStock(editingAppointment.stockUsed);
+                }
+                appointment.stockUsed = appointment.status === "paid" ? takeFromStock(productsFor(appointment)) : [];
 
                 let depositText;
                 if (editingAppointment === null && deposit !== "" && parseFloat(deposit) > 0) {
                     depositText = t("deposit") + ": $" + parseFloat(deposit).toFixed(2);
-                    moneyEntries.push({ description: t("deposit") + " - " + client, amount: parseFloat(deposit) });
+                    moneyEntries.push({ description: t("deposit") + " - " + client, amount: parseFloat(deposit), date: todayDate(), kind: "deposit" });
                     localStorage.setItem("money", JSON.stringify(moneyEntries));
 
                     showMoney();
@@ -1429,6 +1657,84 @@
             const quantity = parts.pop();
             return { name: parts.join(" - "), quantity: parseInt(quantity) || 0 };
         });
+        // every item gets an id, so services and citas can point to it
+        stockItems.forEach(function (item, index) {
+            if (!item.id) {
+                item.id = Date.now() + index;
+            }
+        });
+        localStorage.setItem("stock", JSON.stringify(stockItems));
+
+        // which products each service uses, e.g. { "Pedicure / Pedicura": [{ stockId: 17, amount: 1 }] }
+        const serviceProducts = JSON.parse(localStorage.getItem("serviceProducts")) || {};
+
+        function saveStock() {
+            localStorage.setItem("stock", JSON.stringify(stockItems));
+            localStorage.setItem("serviceProducts", JSON.stringify(serviceProducts));
+        }
+
+        // everything a cita uses: the products of its services plus the extra ones chosen on the cita
+        function productsFor(appointment) {
+            const used = [];
+            appointment.services.forEach(function (name) {
+                (serviceProducts[name] || []).forEach(function (link) {
+                    used.push({ stockId: link.stockId, amount: link.amount });
+                });
+            });
+            (appointment.extraProducts || []).forEach(function (extra) {
+                used.push({ stockId: extra.stockId, amount: extra.amount });
+            });
+            return used;
+        }
+
+        // takes products off the stock (never below 0) and remembers exactly what was taken
+        function takeFromStock(used) {
+            const taken = [];
+            used.forEach(function (link) {
+                const item = stockItems.find(function (stock) {
+                    return stock.id === link.stockId;
+                });
+                if (item) {
+                    const amount = Math.min(link.amount, item.quantity);
+                    item.quantity -= amount;
+                    taken.push({ stockId: item.id, amount: amount });
+                }
+            });
+            saveStock();
+            showStock();
+            return taken;
+        }
+
+        function giveBackToStock(taken) {
+            (taken || []).forEach(function (link) {
+                const item = stockItems.find(function (stock) {
+                    return stock.id === link.stockId;
+                });
+                if (item) {
+                    item.quantity += link.amount;
+                }
+            });
+            saveStock();
+            showStock();
+        }
+
+        // what she paid for stock counts as an expense ("Salió") on the day she bought it
+        function addPurchaseExpense(name, count, cost) {
+            if (!(cost > 0)) {
+                return;
+            }
+            expenseEntries.push({ description: t("stockExpense").replace("{name}", name).replace("{count}", count), amount: cost, date: todayDate(), kind: "stock" });
+            localStorage.setItem("expenses", JSON.stringify(expenseEntries));
+            showExpenses();
+            updateProfit();
+        }
+
+        function stockName(stockId) {
+            const item = stockItems.find(function (stock) {
+                return stock.id === stockId;
+            });
+            return item ? item.name : "?";
+        }
 
         function showStock() {
             stockList.textContent = "";
@@ -1483,7 +1789,12 @@
 
                     const index = stockItems.indexOf(item);
                     stockItems.splice(index, 1);
-                    localStorage.setItem("stock", JSON.stringify(stockItems));
+                    Object.keys(serviceProducts).forEach(function (serviceName) {
+                        serviceProducts[serviceName] = serviceProducts[serviceName].filter(function (link) {
+                            return link.stockId !== item.id;
+                        });
+                    });
+                    saveStock();
                     showStock();
                 }
             });
@@ -1491,6 +1802,114 @@
 
             newStockItem.appendChild(deleteButton);
             stockList.appendChild(newStockItem);
+
+            const links = document.createElement("li");
+            links.className = "pb-3 border-b border-line flex flex-wrap items-center gap-2 text-sm";
+            const usedIn = document.createElement("span");
+            usedIn.textContent = t("usedIn");
+            usedIn.className = "text-gray-500";
+            links.appendChild(usedIn);
+            Object.keys(serviceProducts).forEach(function (serviceName) {
+                serviceProducts[serviceName].forEach(function (link) {
+                    if (link.stockId !== item.id) {
+                        return;
+                    }
+                    const chip = document.createElement("button");
+                    chip.type = "button";
+                    chip.className = "service-link rounded-full border border-line bg-card py-1 px-3 font-bold";
+                    chip.textContent = localName(serviceName) + " ×" + link.amount + "  ✕";
+                    chip.addEventListener("click", function () {
+                        serviceProducts[serviceName].splice(serviceProducts[serviceName].indexOf(link), 1);
+                        if (serviceProducts[serviceName].length === 0) {
+                            delete serviceProducts[serviceName];
+                        }
+                        saveStock();
+                        showStock();
+                    });
+                    links.appendChild(chip);
+                });
+            });
+
+            const linkForm = document.createElement("div");
+            linkForm.className = "hidden w-full grid grid-cols-[1fr_4rem_auto] gap-2";
+            const serviceChoice = document.createElement("select");
+            serviceChoice.className = "w-full min-w-0 border border-line rounded-lg p-2 dark:bg-card";
+            services.forEach(function (service) {
+                const option = document.createElement("option");
+                option.value = service.name;
+                option.textContent = localName(service.name);
+                serviceChoice.appendChild(option);
+            });
+            const amountChoice = document.createElement("input");
+            amountChoice.type = "number";
+            amountChoice.min = "1";
+            amountChoice.value = "1";
+            amountChoice.className = "w-full border border-line rounded-lg p-2 dark:bg-card";
+            const addLink = document.createElement("button");
+            addLink.type = "button";
+            addLink.textContent = t("add");
+            addLink.className = "bg-brand text-white font-bold rounded-full px-3";
+            addLink.addEventListener("click", function () {
+                const amount = parseInt(amountChoice.value) || 1;
+                serviceProducts[serviceChoice.value] = serviceProducts[serviceChoice.value] || [];
+                serviceProducts[serviceChoice.value].push({ stockId: item.id, amount: amount });
+                saveStock();
+                showStock();
+            });
+            linkForm.append(serviceChoice, amountChoice, addLink);
+
+            const openLink = document.createElement("button");
+            openLink.type = "button";
+            openLink.textContent = t("addToService");
+            openLink.className = "open-link text-brand font-bold";
+            openLink.addEventListener("click", function () {
+                linkForm.classList.remove("hidden");
+                openLink.classList.add("hidden");
+            });
+            links.append(openLink, linkForm);
+
+            const purchaseForm = document.createElement("div");
+            purchaseForm.className = "hidden w-full grid grid-cols-2 gap-2";
+            const countInput = document.createElement("input");
+            countInput.type = "number";
+            countInput.min = "1";
+            countInput.placeholder = t("howMany");
+            countInput.className = "purchase-count w-full border border-line rounded-lg p-2 dark:bg-card";
+            const costInput = document.createElement("input");
+            costInput.type = "number";
+            costInput.min = "0";
+            costInput.step = "0.01";
+            costInput.placeholder = t("paid");
+            costInput.className = "purchase-cost w-full border border-line rounded-lg p-2 dark:bg-card";
+            const savePurchase = document.createElement("button");
+            savePurchase.type = "button";
+            savePurchase.textContent = t("add");
+            savePurchase.className = "save-purchase col-span-2 bg-brand text-white font-bold rounded-full py-2";
+            const purchaseError = document.createElement("p");
+            purchaseError.className = "col-span-2 text-red-600 text-sm";
+            savePurchase.addEventListener("click", function () {
+                const count = parseInt(countInput.value);
+                if (!(count > 0)) {
+                    purchaseError.textContent = t("purchaseError");
+                    return;
+                }
+                item.quantity += count;
+                saveStock();
+                addPurchaseExpense(item.name, count, parseFloat(costInput.value));
+                showStock();
+            });
+            purchaseForm.append(countInput, costInput, savePurchase, purchaseError);
+
+            const openPurchase = document.createElement("button");
+            openPurchase.type = "button";
+            openPurchase.textContent = t("recordPurchase");
+            openPurchase.className = "open-purchase text-brand font-bold";
+            openPurchase.addEventListener("click", function () {
+                purchaseForm.classList.remove("hidden");
+                openPurchase.classList.add("hidden");
+            });
+            links.append(openPurchase, purchaseForm);
+            stockList.appendChild(links);
         });
     }
 
@@ -1500,15 +1919,18 @@
             event.preventDefault();
             const itemName = stockNameInput.value;
             const quantity = stockQuantityInput.value;
+            const stockCostInput = document.getElementById("stock-cost");
 
             if (itemName !=="") {
-                stockItems.push({ name: itemName, quantity: parseInt(quantity) || 0 });
+                stockItems.push({ id: Date.now(), name: itemName, quantity: parseInt(quantity) || 0 });
                 localStorage.setItem("stock", JSON.stringify(stockItems));
+                addPurchaseExpense(itemName, parseInt(quantity) || 0, parseFloat(stockCostInput.value));
 
                 showStock();
 
                 stockNameInput.value = "";
                 stockQuantityInput.value = "";
+                stockCostInput.value = "";
 
                 stockError.textContent = "";
             }   else {
@@ -1550,7 +1972,7 @@
             deleteButton.className = "bg-card text-red-700 border border-line font-bold py-2 px-3 rounded-full hover:opacity-90";
 
             deleteButton.addEventListener("click", function(){
-                if (confirm("Delete this transaction? / ¿Eliminar esta transacción?")) {
+                if (confirm(t("deleteTransactionQuestion"))) {
                     const index = moneyEntries.indexOf(entry);
                     moneyEntries.splice(index, 1);
                     localStorage.setItem("money", JSON.stringify(moneyEntries));
@@ -1575,7 +1997,7 @@
 
                 if (description !== "" && amount !== "") {
 
-                moneyEntries.push({ description: description, amount: parseFloat(amount) });
+                moneyEntries.push({ description: description, amount: parseFloat(amount), date: todayDate() });
                 localStorage.setItem("money", JSON.stringify(moneyEntries));
                 
                 showMoney();
@@ -1637,6 +2059,27 @@
         serviceSearchInput.addEventListener("input", function () {
             const boxes = document.querySelectorAll(".service-box");
             fillServiceSelect(boxes[boxes.length -1], serviceSearchInput.value);
+
+            serviceResults.textContent = "";
+            if (serviceSearchInput.value) {
+                services.forEach(function (service) {
+                    if (startsWithSearch(service.name, serviceSearchInput.value)) {
+                        const button = document.createElement("button");
+                        button.type = "button";
+                        button.textContent = localName(service.name);
+                        button.className = "rounded-full border border-line bg-card py-2 px-4 text-sm font-bold";
+                        button.addEventListener("click", function () {
+                            const box = boxes[boxes.length - 1];
+                            serviceSearchInput.value = "";
+                            serviceResults.textContent = "";
+                            fillServiceSelect(box);
+                            box.value = service.name;
+                            showTimeButtons();
+                        });
+                        serviceResults.appendChild(button);
+                    }
+                })
+            }
         });
 
         serviceSearchInput.addEventListener("keydown", function (event) {
@@ -1647,6 +2090,7 @@
 
         function clearServiceSearch() {
             serviceSearchInput.value = "";
+            serviceResults.textContent = "";
             fillServiceSelect(appointmentServiceInput);
         }
 
@@ -1654,7 +2098,7 @@
             const selectedOption = serviceSelect.options[serviceSelect.selectedIndex];
             const price = selectedOption.dataset.price;
 
-            moneyDescriptionInput.value = serviceSelect.value;
+            moneyDescriptionInput.value = serviceSelect.value ? localName(serviceSelect.value) : "";
             moneyAmountInput.value = price || "";
         });
 
@@ -1779,7 +2223,6 @@
     }
     
         showExpenses();
-        updateProfit();
 
                 addExpenseButton.addEventListener("click", function (event) {
             event.preventDefault();
@@ -1787,7 +2230,7 @@
             const amount = expenseAmountInput.value;
 
             if (description !== "" && amount !== "") {
-                expenseEntries.push({ description: description, amount: parseFloat(amount) });
+                expenseEntries.push({ description: description, amount: parseFloat(amount), date: todayDate() });
                 localStorage.setItem("expenses", JSON.stringify(expenseEntries));
 
                 showExpenses();
@@ -1802,11 +2245,445 @@
             }
         });
 
-        // ----- Profit -----
+        // ----- Money statistics -----
+        // updateProfit() is still called after every money change, so it now redraws the statistics
         function updateProfit() {
-            const profit = totalIncome - totalExpense;
-            totalProfitDisplay.textContent = profit.toFixed(2);
+            showStats();
         }
+
+        const statsMonth = new Date();
+        statsMonth.setDate(1);
+        const statsWindowEnd = new Date(statsMonth);
+        const statsTiles = document.getElementById("stats-tiles");
+        const statsBars = document.getElementById("stats-bars");
+        const statsTable = document.getElementById("stats-table");
+        const statsPie = document.getElementById("stats-pie");
+
+        function monthKeyOf(date) {
+            return dateString(date.getFullYear(), date.getMonth(), 1).slice(0, 7);
+        }
+
+        function addMonths(date, count) {
+            const moved = new Date(date);
+            moved.setMonth(moved.getMonth() + count);
+            return moved;
+        }
+
+        function money(amount) {
+            return "$" + Math.round(amount).toLocaleString(t("locale"));
+        }
+
+        // deposits are part of the cita's price, which is counted when the cita is paid
+        function isDeposit(entry) {
+            return entry.kind === "deposit" || entry.description.startsWith("Depósito - ") || entry.description.startsWith("Deposit - ");
+        }
+
+        // the money from one paid cita, shared out between its services by their list prices
+        function citaIncome(appointment) {
+            const parts = appointment.services.map(function (name) {
+                return { name: name, amount: priceOf(name) };
+            });
+            if (appointment.price > 0) {
+                let listTotal = 0;
+                parts.forEach(function (part) {
+                    listTotal += part.amount;
+                });
+                parts.forEach(function (part) {
+                    part.amount = listTotal > 0 ? appointment.price * part.amount / listTotal : appointment.price / parts.length;
+                });
+            }
+            return parts;
+        }
+
+        // came in, went out and what's left for one month ("2026-12"), plus where the income came from
+        function monthStats(key) {
+            const sources = {};
+            let income = 0;
+            let expenses = 0;
+            appointments.forEach(function (appointment) {
+                if (appointment.status === "paid" && appointment.date && appointment.date.startsWith(key)) {
+                    citaIncome(appointment).forEach(function (part) {
+                        sources[part.name] = (sources[part.name] || 0) + part.amount;
+                        income += part.amount;
+                    });
+                }
+            });
+            moneyEntries.forEach(function (entry) {
+                if (!isDeposit(entry) && entry.date && entry.date.startsWith(key)) {
+                    sources.other = (sources.other || 0) + entry.amount;
+                    income += entry.amount;
+                }
+            });
+            expenseEntries.forEach(function (entry) {
+                if (entry.date && entry.date.startsWith(key)) {
+                    expenses += entry.amount;
+                }
+            });
+            return { income: income, expenses: expenses, left: income - expenses, sources: sources };
+        }
+
+        // "▲ 12% vs nov." — compared with the month before
+        function changeText(now, before, upIsGood) {
+            const change = document.createElement("span");
+            change.className = "block text-xs text-gray-500";
+            if (before === 0 || now === before) {
+                change.textContent = "—";
+                return change;
+            }
+            const percent = Math.round(Math.abs(now - before) / Math.abs(before) * 100);
+            const up = now > before;
+            change.textContent = (up ? "▲ " : "▼ ") + percent + "%";
+            change.className = "block text-xs font-bold " + (up === upIsGood ? "text-emerald-700 dark:text-emerald-400" : "text-red-700");
+            return change;
+        }
+
+        function showTiles() {
+            const now = monthStats(monthKeyOf(statsMonth));
+            const before = monthStats(monthKeyOf(addMonths(statsMonth, -1)));
+            const beforeName = addMonths(statsMonth, -1).toLocaleDateString(t("locale"), { month: "short" });
+            statsTiles.textContent = "";
+            [["cameIn", now.income, before.income, true], ["wentOut", now.expenses, before.expenses, false], ["left", now.left, before.left, true]].forEach(function (tile) {
+                const box = document.createElement("div");
+                box.className = "stats-tile rounded-xl border border-line bg-card p-3";
+                const label = document.createElement("span");
+                label.className = "block text-xs font-bold text-gray-500";
+                label.textContent = t(tile[0]);
+                const value = document.createElement("span");
+                value.className = "block text-lg font-extrabold truncate";
+                value.textContent = money(tile[1]);
+                const change = changeText(tile[1], tile[2], tile[3]);
+                if (change.textContent !== "—") {
+                    change.textContent += " " + t("vs") + " " + beforeName;
+                }
+                box.append(label, value, change);
+                statsTiles.appendChild(box);
+            });
+        }
+
+        const svgSpace = "http://www.w3.org/2000/svg";
+        function svg(tag, attributes) {
+            const element = document.createElementNS(svgSpace, tag);
+            Object.keys(attributes).forEach(function (name) {
+                element.setAttribute(name, attributes[name]);
+            });
+            return element;
+        }
+
+        // bars: what came in and what went out, for the 6 months up to statsWindowEnd
+        function showBars() {
+            const months = [];
+            for (let i = 5; i >= 0; i--) {
+                const date = addMonths(statsWindowEnd, -i);
+                months.push({ date: date, key: monthKeyOf(date), stats: monthStats(monthKeyOf(date)) });
+            }
+            let top = 0;
+            months.forEach(function (month) {
+                top = Math.max(top, month.stats.income, month.stats.expenses);
+            });
+            // round the top of the scale up to a tidy number, with at most 4 gridlines
+            const step = [100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000].find(function (size) {
+                return Math.ceil(top / size) <= 4;
+            }) || 100000;
+            top = Math.max(step, Math.ceil(top / step) * step);
+
+            const width = 320;
+            const height = 170;
+            const left = 40;
+            const bottom = 20;
+            const plotHeight = height - bottom - 8;
+            const chart = svg("svg", { viewBox: "0 0 " + width + " " + height, class: "w-full h-auto overflow-visible", role: "img" });
+
+            for (let value = 0; value <= top; value += step) {
+                const part = value / top;
+                const y = 8 + plotHeight * (1 - part);
+                chart.appendChild(svg("line", { x1: left, x2: width, y1: y, y2: y, stroke: "rgb(var(--line))", "stroke-width": 1 }));
+                const label = svg("text", { x: left - 6, y: y + 3, "text-anchor": "end", "font-size": 10, fill: "rgb(var(--gray-500))" });
+                label.textContent = money(value);
+                chart.appendChild(label);
+            }
+
+            const groupWidth = (width - left) / months.length;
+            const barWidth = Math.min(16, (groupWidth - 14) / 2);
+            months.forEach(function (month, index) {
+                const x = left + index * groupWidth;
+                const chosen = month.key === monthKeyOf(statsMonth);
+                if (chosen) {
+                    chart.appendChild(svg("rect", { x: x + 2, y: 0, width: groupWidth - 4, height: height, rx: 6, fill: "rgb(var(--accent) / 0.10)" }));
+                }
+                [[month.stats.income, "var(--series-in)"], [month.stats.expenses, "var(--series-out)"]].forEach(function (bar, side) {
+                    const barHeight = plotHeight * bar[0] / top;
+                    if (barHeight <= 0) {
+                        return;
+                    }
+                    const barX = x + groupWidth / 2 - barWidth - 1 + side * (barWidth + 2);
+                    const y = 8 + plotHeight - barHeight;
+                    const radius = Math.min(4, barHeight);
+                    // rounded top, flat bottom on the baseline
+                    const path = svg("path", {});
+                    path.setAttribute("d", "M" + barX + "," + (8 + plotHeight) + " V" + (y + radius) + " Q" + barX + "," + y + " " + (barX + radius) + "," + y + " H" + (barX + barWidth - radius) + " Q" + (barX + barWidth) + "," + y + " " + (barX + barWidth) + "," + (y + radius) + " V" + (8 + plotHeight) + " Z");
+                    path.style.fill = bar[1];
+                    chart.appendChild(path);
+                });
+                const label = svg("text", { x: x + groupWidth / 2, y: height - 4, "text-anchor": "middle", "font-size": 11, "font-weight": chosen ? 800 : 400, fill: chosen ? "rgb(var(--ink))" : "rgb(var(--gray-500))" });
+                label.textContent = month.date.toLocaleDateString(t("locale"), { month: "short" }).replace(".", "");
+                chart.appendChild(label);
+
+                // a big invisible target: tap anywhere on the month to choose it
+                const target = svg("rect", { x: x, y: 0, width: groupWidth, height: height, fill: "transparent", class: "month-target cursor-pointer", "data-month": month.key });
+                const tip = svg("title", {});
+                tip.textContent = month.date.toLocaleDateString(t("locale"), { month: "long", year: "numeric" }) + "\n" + t("cameIn") + ": " + money(month.stats.income) + "\n" + t("wentOut") + ": " + money(month.stats.expenses) + "\n" + t("left") + ": " + money(month.stats.left);
+                target.appendChild(tip);
+                target.addEventListener("click", function () {
+                    statsMonth.setTime(month.date.getTime());
+                    showStats();
+                });
+                chart.appendChild(target);
+            });
+            statsBars.textContent = "";
+            statsBars.appendChild(chart);
+
+            // the same numbers as a table
+            statsTable.textContent = "";
+            const head = document.createElement("tr");
+            head.className = "text-xs text-gray-500";
+            ["monthCol", "cameIn", "wentOut", "left"].forEach(function (key, index) {
+                const cell = document.createElement("th");
+                cell.textContent = t(key);
+                cell.className = "py-1 font-bold " + (index === 0 ? "text-left" : "text-right");
+                head.appendChild(cell);
+            });
+            statsTable.appendChild(head);
+            months.slice().reverse().forEach(function (month) {
+                const row = document.createElement("tr");
+                row.className = "border-t border-line" + (month.key === monthKeyOf(statsMonth) ? " font-bold" : "");
+                [month.date.toLocaleDateString(t("locale"), { month: "short", year: "2-digit" }), money(month.stats.income), money(month.stats.expenses), money(month.stats.left)].forEach(function (text, index) {
+                    const cell = document.createElement("td");
+                    cell.textContent = text;
+                    cell.className = "py-1 " + (index === 0 ? "text-left" : "text-right");
+                    row.appendChild(cell);
+                });
+                statsTable.appendChild(row);
+            });
+        }
+
+        // donut: where the income came from. Each source keeps its colour every month.
+        function showPie() {
+            statsPie.textContent = "";
+            const totals = {};
+            appointments.forEach(function (appointment) {
+                if (appointment.status === "paid") {
+                    citaIncome(appointment).forEach(function (part) {
+                        totals[part.name] = (totals[part.name] || 0) + part.amount;
+                    });
+                }
+            });
+            moneyEntries.forEach(function (entry) {
+                if (!isDeposit(entry) && entry.date) {
+                    totals.other = (totals.other || 0) + entry.amount;
+                }
+            });
+            const topFive = Object.keys(totals).sort(function (a, b) {
+                return totals[b] - totals[a];
+            }).slice(0, 5);
+
+            const sources = monthStats(monthKeyOf(statsMonth)).sources;
+            const slices = [];
+            let others = 0;
+            Object.keys(sources).forEach(function (name) {
+                if (topFive.includes(name)) {
+                    slices.push({ name: name, amount: sources[name], slot: topFive.indexOf(name) + 1 });
+                } else {
+                    others += sources[name];
+                }
+            });
+            slices.sort(function (a, b) {
+                return a.slot - b.slot;
+            });
+            if (others > 0) {
+                slices.push({ name: "others", amount: others, slot: 6 });
+            }
+            let total = 0;
+            slices.forEach(function (slice) {
+                total += slice.amount;
+            });
+            if (total === 0) {
+                const empty = document.createElement("p");
+                empty.className = "text-sm text-gray-500";
+                empty.textContent = t("noIncomeMonth");
+                statsPie.appendChild(empty);
+                return;
+            }
+
+            const donut = svg("svg", { viewBox: "0 0 120 120", class: "w-28 h-28 shrink-0", role: "img" });
+            let angle = -Math.PI / 2;
+            slices.forEach(function (slice) {
+                const sweep = slice.amount / total * Math.PI * 2;
+                let shape;
+                if (sweep >= Math.PI * 2 - 0.0001) {
+                    shape = svg("circle", { cx: 60, cy: 60, r: 42, fill: "none", "stroke-width": 26 });
+                    shape.style.stroke = "var(--pie-" + slice.slot + ")";
+                } else {
+                    const outer = 55;
+                    const inner = 29;
+                    const end = angle + sweep;
+                    const large = sweep > Math.PI ? 1 : 0;
+                    const point = function (radius, a) {
+                        return (60 + radius * Math.cos(a)).toFixed(2) + "," + (60 + radius * Math.sin(a)).toFixed(2);
+                    };
+                    shape = svg("path", {
+                        d: "M" + point(outer, angle) + " A" + outer + "," + outer + " 0 " + large + " 1 " + point(outer, end) + " L" + point(inner, end) + " A" + inner + "," + inner + " 0 " + large + " 0 " + point(inner, angle) + " Z",
+                        stroke: "rgb(var(--surface))", "stroke-width": 2
+                    });
+                    shape.style.fill = "var(--pie-" + slice.slot + ")";
+                }
+                const tip = svg("title", {});
+                tip.textContent = sliceName(slice.name) + ": " + money(slice.amount);
+                shape.appendChild(tip);
+                donut.appendChild(shape);
+                angle += sweep;
+            });
+            statsPie.appendChild(donut);
+
+            const legend = document.createElement("ul");
+            legend.className = "flex-1 min-w-0 text-sm flex flex-col gap-1";
+            slices.forEach(function (slice) {
+                const item = document.createElement("li");
+                item.className = "pie-item flex items-center gap-2";
+                const swatch = document.createElement("span");
+                swatch.className = "shrink-0 w-2.5 h-2.5 rounded-sm";
+                swatch.style.background = "var(--pie-" + slice.slot + ")";
+                const name = document.createElement("span");
+                name.className = "flex-1 min-w-0 truncate";
+                name.textContent = sliceName(slice.name);
+                const amount = document.createElement("span");
+                amount.className = "font-bold";
+                amount.textContent = money(slice.amount) + " · " + Math.round(slice.amount / total * 100) + "%";
+                item.append(swatch, name, amount);
+                legend.appendChild(item);
+            });
+            statsPie.appendChild(legend);
+        }
+
+        function sliceName(name) {
+            if (name === "other") {
+                return t("otherIncome");
+            }
+            if (name === "others") {
+                return t("others");
+            }
+            return localName(name);
+        }
+
+        function showStats() {
+            document.getElementById("stats-month-title").textContent = statsMonth.toLocaleDateString(t("locale"), { month: "long", year: "numeric" });
+            if (statsMonth > statsWindowEnd) {
+                statsWindowEnd.setTime(statsMonth.getTime());
+            }
+            if (statsMonth < addMonths(statsWindowEnd, -5)) {
+                statsWindowEnd.setTime(addMonths(statsMonth, 5).getTime());
+            }
+            showTiles();
+            showBars();
+            showPie();
+            let undated = 0;
+            moneyEntries.concat(expenseEntries).forEach(function (entry) {
+                if (!entry.date && !isDeposit(entry)) {
+                    undated += 1;
+                }
+            });
+            document.getElementById("stats-undated").textContent = undated > 0 ? t("undatedNote").replace("{n}", undated) : "";
+        }
+
+        document.getElementById("previous-stats-month").addEventListener("click", function () {
+            statsMonth.setMonth(statsMonth.getMonth() - 1);
+            showStats();
+        });
+        document.getElementById("next-stats-month").addEventListener("click", function () {
+            statsMonth.setMonth(statsMonth.getMonth() + 1);
+            showStats();
+        });
+        showStats();
+
+
+        // ----- Notepad -----
+        const notepad = document.getElementById("notepad");
+        const noteLines = document.getElementById("note-lines");
+        const notesSaved = document.getElementById("notes-saved");
+        notepad.value = localStorage.getItem("notes") || "";
+
+        // "Karla 33 1234 5678 wants acrylics" -> name Karla, phone 3312345678, notes "wants acrylics"
+        function readNoteLine(text) {
+            const phoneMatch = text.match(/\+?\d[\d\s().-]{6,}\d/);
+            let name = text;
+            let notes = "";
+            let phone = "";
+            if (phoneMatch) {
+                phone = phoneMatch[0].replace(/\D/g, "");
+                if (phone.length === 12 && phone.startsWith("52")) {
+                    phone = phone.slice(2);
+                }
+                name = text.slice(0, phoneMatch.index);
+                notes = text.slice(phoneMatch.index + phoneMatch[0].length);
+            } else {
+                const cut = text.search(/ - |,|:/);
+                if (cut !== -1) {
+                    name = text.slice(0, cut);
+                    notes = text.slice(cut + 1);
+                }
+            }
+            return {
+                name: name.replace(/[-,:|]+\s*$/, "").trim(),
+                phone: phone,
+                notes: notes.replace(/^[\s,:|-]+/, "").trim()
+            };
+        }
+
+        function showNoteLines() {
+            noteLines.textContent = "";
+            notepad.value.split("\n").forEach(function (text) {
+                const line = readNoteLine(text);
+                if (line.name === "") {
+                    return;
+                }
+                const item = document.createElement("li");
+                item.className = "flex items-center gap-2 py-2 border-b border-line text-sm";
+
+                const info = document.createElement("span");
+                info.className = "flex-1 min-w-0 truncate";
+                info.textContent = [line.name, line.phone, line.notes].filter(Boolean).join(" · ");
+                item.appendChild(info);
+
+                const saved = clients.some(function (client) {
+                    return client.name.toLowerCase() === line.name.toLowerCase();
+                });
+                if (saved) {
+                    const tag = document.createElement("span");
+                    tag.textContent = t("alreadyClient");
+                    tag.className = "shrink-0 text-xs font-bold text-emerald-600";
+                    item.appendChild(tag);
+                } else {
+                    const button = document.createElement("button");
+                    button.type = "button";
+                    button.textContent = t("saveAsClient");
+                    button.className = "shrink-0 bg-card text-brand border border-line font-bold py-1 px-3 rounded-full text-xs hover:opacity-90";
+                    button.addEventListener("click", function () {
+                        clients.push({ id: Date.now(), name: line.name, phone: line.phone, notes: line.notes });
+                        localStorage.setItem("clients", JSON.stringify(clients));
+                        showClients();
+                        showNoteLines();
+                    });
+                    item.appendChild(button);
+                }
+                noteLines.appendChild(item);
+            });
+        }
+        showNoteLines();
+
+        notepad.addEventListener("input", function () {
+            localStorage.setItem("notes", notepad.value);
+            notesSaved.textContent = t("notesSaved");
+            showNoteLines();
+        });
 
         // ----- Backup -----
         const backupButton = document.getElementById("backup-button");
@@ -1818,7 +2695,9 @@
                 money: moneyEntries,
                 expenses: expenseEntries,
                 stock: stockItems,
-                myServices: myServices
+                myServices: myServices,
+                notes: notepad.value,
+                serviceProducts: serviceProducts
             };
             const text = JSON.stringify(backup);
             const file = new Blob([text]);
@@ -1847,6 +2726,8 @@
                     localStorage.setItem("expenses", JSON.stringify(backup.expenses || []));
                     localStorage.setItem("stock", JSON.stringify(backup.stock || []));
                     localStorage.setItem("myServices", JSON.stringify(backup.myServices || []));
+                    localStorage.setItem("notes", backup.notes || "");
+                    localStorage.setItem("serviceProducts", JSON.stringify(backup.serviceProducts || {}));
                     location.reload();
                 } 
             })
@@ -1878,6 +2759,12 @@
         document.querySelectorAll("[data-show]").forEach(function (button) {
             button.addEventListener("click", function () {
                 showPage(button.dataset.show);
+                if (button.dataset.show === "notes") {
+                    showNoteLines();
+                }
+                if (button.dataset.show === "money") {
+                    showStats();
+                }
                 window.scrollTo(0, 0);
             });
         });
