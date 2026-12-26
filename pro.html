@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif']
+                    },
+                    colors: {
+                        brand: 'rgb(var(--brand) / <alpha-value>)',
+                        surface: 'rgb(var(--surface) / <alpha-value>)',
+                        page: 'rgb(var(--page) / <alpha-value>)',
+                        accent: 'rgb(var(--accent) / <alpha-value>)',
+                        line: 'rgb(var(--line) / <alpha-value>)',
+                        card: 'rgb(var(--card) / <alpha-value>)',
+                        ink: 'rgb(var(--ink) / <alpha-value>)',
+                        gray: {
+                            100: 'rgb(var(--gray-100) / <alpha-value>)',
+                            500: 'rgb(var(--gray-500) / <alpha-value>)'
+                        },
+                        red: {
+                            600: 'rgb(var(--red-600) / <alpha-value>)',
+                            700: 'rgb(var(--red-700) / <alpha-value>)'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --brand: 43 37 34;
+            --surface: 252 246 242;
+            --page: 245 236 229;
+            --accent: 163 93 81;
+            --line: 232 218 211;
+            --card: 255 255 255;
+            --ink: 0 0 0;
+            --gray-100: 243 244 246;
+            --gray-500: 107 114 128;
+            --red-600: 220 38 38;
+            --red-700: 185 28 28;
+        }
+
+        .dark {
+            --brand: 130 80 248;
+            --surface: 24 24 27;
+            --page: 17 17 20;
+            --accent: 130 80 248;
+            --line: 39 39 42;
+            --card: 17 17 20;
+            --ink: 245 243 255;
+            --gray-100: 39 39 42;
+            --gray-500: 156 163 175;
+            --red-600: 248 113 113;
+            --red-700: 248 113 113;
+            color-scheme: dark;
+        }
+    </style>
+    <title>Abant para profesionales</title>
+</head>
+<body class="bg-page text-ink min-h-screen p-4 pb-16">
+    <header class="max-w-xl mx-auto flex items-center justify-between gap-2 mb-6">
+        <a href="index.html" class="text-2xl font-extrabold tracking-tight">abant<span class="text-[#8250F8]">.</span></a>
+        <div class="flex gap-2">
+            <select id="theme-select" class="bg-card text-brand text-sm font-bold border border-line rounded-full px-2 py-1">
+                <option value="auto" data-text="themeAuto"></option>
+                <option value="light" data-text="themeLight"></option>
+                <option value="dark" data-text="themeDark"></option>
+            </select>
+            <select id="language-select" class="bg-card text-brand text-sm font-bold border border-line rounded-full px-2 py-1">
+                <option value="es">Español</option>
+                <option value="en">English</option>
+            </select>
+        </div>
+    </header>
+
+    <!-- Not logged in: create an account or log in -->
+    <main id="auth-view" class="hidden max-w-xl mx-auto">
+        <h1 class="text-3xl font-extrabold mb-2" data-text="proTitle"></h1>
+        <p class="text-gray-500 mb-6" data-text="proIntro"></p>
+        <div class="bg-surface rounded-xl shadow-md dark:border dark:border-line p-6">
+            <div class="grid grid-cols-2 gap-2 mb-6">
+                <button type="button" id="signup-tab" data-text="signUp" class="rounded-full py-2 font-bold"></button>
+                <button type="button" id="login-tab" data-text="logIn" class="rounded-full py-2 font-bold"></button>
+            </div>
+
+            <form id="signup-form" class="flex flex-col gap-2">
+                <label for="signup-name" data-text="yourName"></label>
+                <input type="text" id="signup-name" autocomplete="name" class="w-full border border-line rounded-lg p-3 dark:bg-card">
+                <label for="signup-email" data-text="email"></label>
+                <input type="email" id="signup-email" autocomplete="email" class="w-full border border-line rounded-lg p-3 dark:bg-card">
+                <label for="signup-password" data-text="password"></label>
+                <input type="password" id="signup-password" autocomplete="new-password" data-placeholder="passwordHint" class="w-full border border-line rounded-lg p-3 dark:bg-card">
+                <button id="signup-button" data-text="signUp" class="mt-4 w-full bg-brand text-white dark:hover:bg-[#6D28D9] font-bold py-3 px-4 rounded-full hover:opacity-90"></button>
+                <p id="signup-error" class="text-red-600"></p>
+            </form>
+
+            <form id="login-form" class="hidden flex flex-col gap-2">
+                <label for="login-email" data-text="email"></label>
+                <input type="email" id="login-email" autocomplete="email" class="w-full border border-line rounded-lg p-3 dark:bg-card">
+                <label for="login-password" data-text="password"></label>
+                <input type="password" id="login-password" autocomplete="current-password" class="w-full border border-line rounded-lg p-3 dark:bg-card">
+                <button id="login-button" data-text="logIn" class="mt-4 w-full bg-brand text-white dark:hover:bg-[#6D28D9] font-bold py-3 px-4 rounded-full hover:opacity-90"></button>
+                <p id="login-error" class="text-red-600"></p>
+            </form>
+        </div>
+        <p class="text-xs text-gray-500 mt-4" data-text="deviceOnly"></p>
+    </main>
+
+    <!-- Logged in: profile, services and publishing -->
+    <main id="profile-view" class="hidden max-w-xl mx-auto flex flex-col gap-6">
+        <div class="flex items-center justify-between gap-2">
+            <h1 id="hello" class="text-2xl font-extrabold truncate"></h1>
+            <button type="button" id="logout-button" data-text="logOut" class="shrink-0 bg-card text-brand border border-line font-bold py-2 px-4 rounded-full hover:opacity-90"></button>
+        </div>
+
+        <section class="bg-surface rounded-xl shadow-md dark:border dark:border-line p-6">
+            <h2 class="text-xl font-bold mb-2" data-text="publish"></h2>
+            <p id="publish-status" class="mb-2"></p>
+            <ul id="publish-missing" class="text-sm text-red-600 list-disc pl-5 mb-2"></ul>
+            <button type="button" id="publish-button" class="w-full bg-brand text-white dark:hover:bg-[#6D28D9] font-bold py-2 px-4 rounded-full hover:opacity-90"></button>
+        </section>
+
+        <section class="bg-surface rounded-xl shadow-md dark:border dark:border-line p-6">
+            <h2 class="text-xl font-bold mb-4" data-text="businessProfile"></h2>
+            <form class="flex flex-col gap-2">
+                <label for="business-name" data-text="businessName"></label>
+                <input type="text" id="business-name" class="w-full border border-line rounded-lg p-3 dark:bg-card">
+                <label for="owner-name" data-text="yourName"></label>
+                <input type="text" id="owner-name" class="w-full border border-line rounded-lg p-3 dark:bg-card">
+                <label for="business-category" data-text="category"></label>
+                <select id="business-category" class="w-full border border-line rounded-lg p-3 dark:bg-card">
+                    <option value="" data-text="chooseCategory"></option>
+                </select>
+                <label for="business-city" data-text="city"></label>
+                <input type="text" id="business-city" class="w-full border border-line rounded-lg p-3 dark:bg-card">
+                <label for="business-whatsapp" data-text="whatsapp"></label>
+                <input type="tel" id="business-whatsapp" inputmode="numeric" class="w-full border border-line rounded-lg p-3 dark:bg-card">
+                <label for="business-bio" data-text="bio"></label>
+                <textarea id="business-bio" rows="4" data-placeholder="bioPlaceholder" class="w-full border border-line rounded-lg p-3 dark:bg-card"></textarea>
+                <button id="save-profile-button" data-text="saveProfile" class="mt-2 w-full bg-brand text-white dark:hover:bg-[#6D28D9] font-bold py-3 px-4 rounded-full hover:opacity-90"></button>
+                <p id="profile-saved" class="text-sm text-emerald-600 min-h-5"></p>
+            </form>
+        </section>
+
+        <section class="bg-surface rounded-xl shadow-md dark:border dark:border-line p-6">
+            <h2 class="text-xl font-bold mb-4" data-text="services"></h2>
+            <ul id="service-list" class="mb-4"></ul>
+            <form class="flex flex-col gap-2">
+                <label for="service-name" data-text="serviceName"></label>
+                <input type="text" id="service-name" class="w-full border border-line rounded-lg p-3 dark:bg-card">
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="flex flex-col gap-2">
+                        <label for="service-price" data-text="price"></label>
+                        <input type="number" id="service-price" min="0" step="1" class="w-full border border-line rounded-lg p-3 dark:bg-card">
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <label for="service-duration" data-text="minutes"></label>
+                        <input type="number" id="service-duration" min="5" step="5" class="w-full border border-line rounded-lg p-3 dark:bg-card">
+                    </div>
+                </div>
+                <button id="add-service-button" data-text="addService" class="mt-2 w-full bg-card text-brand border border-line font-bold py-2 px-4 rounded-full hover:opacity-90"></button>
+                <p id="service-error" class="text-red-600"></p>
+            </form>
+            <p class="mt-4 mb-2 text-sm font-bold text-gray-500" data-text="quickAdd"></p>
+            <div id="quick-services" class="flex flex-wrap gap-2"></div>
+        </section>
+
+        <a href="index.html" data-text="myAgenda" class="text-center bg-card text-brand border border-line font-bold py-3 px-4 rounded-full hover:opacity-90"></a>
+        <p class="text-xs text-gray-500" data-text="deviceOnly"></p>
+    </main>
+
+    <script src="abant.js"></script>
+    <script>
+        translatePage();
+        setUpMenus();
+
+        const authView = document.getElementById("auth-view");
+        const profileView = document.getElementById("profile-view");
+        let pros = loadPros();
+        let currentPro = null;
+
+        function findSessionPro() {
+            const id = localStorage.getItem("abantSession");
+            return pros.find(function (pro) {
+                return pro.id === id;
+            }) || null;
+        }
+
+        function show() {
+            currentPro = findSessionPro();
+            authView.classList.toggle("hidden", currentPro !== null);
+            profileView.classList.toggle("hidden", currentPro === null);
+            if (currentPro) {
+                showProfile();
+            }
+        }
+
+        // ----- Create account / log in -----
+        const signupTab = document.getElementById("signup-tab");
+        const loginTab = document.getElementById("login-tab");
+        const signupForm = document.getElementById("signup-form");
+        const loginForm = document.getElementById("login-form");
+
+        function showTab(name) {
+            signupForm.classList.toggle("hidden", name !== "signup");
+            loginForm.classList.toggle("hidden", name !== "login");
+            const on = "rounded-full py-2 font-bold bg-brand text-white";
+            const off = "rounded-full py-2 font-bold bg-card text-brand border border-line";
+            signupTab.className = name === "signup" ? on : off;
+            loginTab.className = name === "login" ? on : off;
+        }
+        signupTab.addEventListener("click", function () {
+            showTab("signup");
+        });
+        loginTab.addEventListener("click", function () {
+            showTab("login");
+        });
+        showTab(pros.length > 0 ? "login" : "signup");
+
+        document.getElementById("signup-button").addEventListener("click", async function (event) {
+            event.preventDefault();
+            const name = document.getElementById("signup-name").value.trim();
+            const email = document.getElementById("signup-email").value.trim().toLowerCase();
+            const password = document.getElementById("signup-password").value;
+            const error = document.getElementById("signup-error");
+            if (name === "" || !email.includes("@") || password.length < 6) {
+                error.textContent = t("signUpError");
+                return;
+            }
+            const taken = pros.some(function (pro) {
+                return pro.email === email;
+            });
+            if (taken) {
+                error.textContent = t("emailTaken");
+                return;
+            }
+            const salt = newSalt();
+            const pro = {
+                id: "pro-" + Date.now(),
+                email: email,
+                salt: salt,
+                passwordHash: await hashPassword(password, salt),
+                ownerName: name,
+                businessName: "",
+                category: "",
+                city: "",
+                whatsapp: "",
+                bio: "",
+                services: [],
+                published: false
+            };
+            pros.push(pro);
+            savePros(pros);
+            localStorage.setItem("abantSession", pro.id);
+            error.textContent = "";
+            show();
+        });
+
+        document.getElementById("login-button").addEventListener("click", async function (event) {
+            event.preventDefault();
+            const email = document.getElementById("login-email").value.trim().toLowerCase();
+            const password = document.getElementById("login-password").value;
+            const error = document.getElementById("login-error");
+            const pro = pros.find(function (item) {
+                return item.email === email;
+            });
+            if (!pro || await hashPassword(password, pro.salt) !== pro.passwordHash) {
+                error.textContent = t("logInError");
+                return;
+            }
+            localStorage.setItem("abantSession", pro.id);
+            error.textContent = "";
+            show();
+        });
+
+        document.getElementById("logout-button").addEventListener("click", function () {
+            localStorage.removeItem("abantSession");
+            document.getElementById("login-email").value = currentPro.email;
+            document.getElementById("login-password").value = "";
+            showTab("login");
+            show();
+        });
+
+        // ----- Profile -----
+        const businessName = document.getElementById("business-name");
+        const ownerName = document.getElementById("owner-name");
+        const businessCategory = document.getElementById("business-category");
+        const businessCity = document.getElementById("business-city");
+        const businessWhatsapp = document.getElementById("business-whatsapp");
+        const businessBio = document.getElementById("business-bio");
+        const profileSaved = document.getElementById("profile-saved");
+
+        categories.forEach(function (category) {
+            const option = document.createElement("option");
+            option.value = category.id;
+            option.textContent = category.icon + " " + localName(category.name);
+            businessCategory.appendChild(option);
+        });
+
+        function saveCurrentPro() {
+            const index = pros.findIndex(function (pro) {
+                return pro.id === currentPro.id;
+            });
+            pros[index] = currentPro;
+            savePros(pros);
+        }
+
+        function showProfile() {
+            document.getElementById("hello").textContent = t("hello") + ", " + currentPro.ownerName;
+            businessName.value = currentPro.businessName;
+            ownerName.value = currentPro.ownerName;
+            businessCategory.value = currentPro.category;
+            businessCity.value = currentPro.city;
+            businessWhatsapp.value = currentPro.whatsapp;
+            businessBio.value = currentPro.bio;
+            profileSaved.textContent = "";
+            showServices();
+            showPublish();
+        }
+
+        document.getElementById("save-profile-button").addEventListener("click", function (event) {
+            event.preventDefault();
+            currentPro.businessName = businessName.value.trim();
+            currentPro.ownerName = ownerName.value.trim() || currentPro.ownerName;
+            currentPro.category = businessCategory.value;
+            currentPro.city = businessCity.value.trim();
+            currentPro.whatsapp = businessWhatsapp.value.replace(/\D/g, "");
+            currentPro.bio = businessBio.value.trim();
+            saveCurrentPro();
+            showProfile();
+            profileSaved.textContent = t("saved");
+        });
+
+        // ----- Services -----
+        const serviceList = document.getElementById("service-list");
+        const serviceNameInput = document.getElementById("service-name");
+        const servicePriceInput = document.getElementById("service-price");
+        const serviceDurationInput = document.getElementById("service-duration");
+        const serviceError = document.getElementById("service-error");
+        const quickServices = document.getElementById("quick-services");
+
+        function addService(name, price, duration) {
+            currentPro.services.push({ name: name, price: price, duration: duration });
+            saveCurrentPro();
+            showServices();
+            showPublish();
+        }
+
+        function showServices() {
+            serviceList.textContent = "";
+            if (currentPro.services.length === 0) {
+                const empty = document.createElement("li");
+                empty.textContent = t("noServices");
+                empty.className = "text-gray-500";
+                serviceList.appendChild(empty);
+            }
+            currentPro.services.forEach(function (service) {
+                const item = document.createElement("li");
+                item.className = "flex items-center gap-2 py-2 border-b border-line";
+
+                const text = document.createElement("span");
+                text.className = "flex-1 min-w-0";
+                text.textContent = localName(service.name) + " — $" + service.price + " · " + lengthText(service.duration);
+                item.appendChild(text);
+
+                const deleteButton = document.createElement("button");
+                deleteButton.type = "button";
+                deleteButton.textContent = t("delete");
+                deleteButton.className = "shrink-0 bg-card text-red-700 border border-line font-bold py-1 px-3 rounded-full text-sm hover:opacity-90";
+                deleteButton.addEventListener("click", function () {
+                    currentPro.services.splice(currentPro.services.indexOf(service), 1);
+                    saveCurrentPro();
+                    showServices();
+                    showPublish();
+                });
+                item.appendChild(deleteButton);
+                serviceList.appendChild(item);
+            });
+
+            // quick add: common services she doesn't have yet
+            quickServices.textContent = "";
+            commonServices.forEach(function (common) {
+                const already = currentPro.services.some(function (service) {
+                    return service.name === common.name;
+                });
+                if (already) {
+                    return;
+                }
+                const chip = document.createElement("button");
+                chip.type = "button";
+                chip.textContent = "+ " + localName(common.name) + " $" + common.price;
+                chip.className = "rounded-full border border-line bg-card py-1 px-3 text-sm font-bold";
+                chip.addEventListener("click", function () {
+                    addService(common.name, common.price, common.duration);
+                });
+                quickServices.appendChild(chip);
+            });
+        }
+
+        document.getElementById("add-service-button").addEventListener("click", function (event) {
+            event.preventDefault();
+            const name = serviceNameInput.value.trim();
+            const price = parseFloat(servicePriceInput.value);
+            const duration = parseInt(serviceDurationInput.value);
+            if (name === "" || !(price >= 0) || !(duration > 0)) {
+                serviceError.textContent = t("serviceError");
+                return;
+            }
+            serviceError.textContent = "";
+            addService(name, price, duration);
+            serviceNameInput.value = "";
+            servicePriceInput.value = "";
+            serviceDurationInput.value = "";
+        });
+
+        // ----- Publish in the marketplace -----
+        const publishButton = document.getElementById("publish-button");
+
+        function missingForPublish() {
+            const missing = [];
+            if (!currentPro.businessName) missing.push(t("businessName"));
+            if (!currentPro.category) missing.push(t("category"));
+            if (!currentPro.city) missing.push(t("city"));
+            if (currentPro.whatsapp.length !== 10) missing.push(t("whatsapp"));
+            if (currentPro.services.length === 0) missing.push(t("services"));
+            return missing;
+        }
+
+        function showPublish() {
+            const missing = missingForPublish();
+            if (missing.length > 0 && currentPro.published) {
+                currentPro.published = false;
+                saveCurrentPro();
+            }
+            document.getElementById("publish-status").textContent = currentPro.published ? t("published") : t("notPublished");
+            publishButton.textContent = currentPro.published ? t("unpublishButton") : t("publishButton");
+
+            const list = document.getElementById("publish-missing");
+            list.textContent = "";
+            if (!currentPro.published && missing.length > 0) {
+                const title = document.createElement("li");
+                title.textContent = t("missing");
+                title.className = "list-none -ml-5 font-bold";
+                list.appendChild(title);
+                missing.forEach(function (text) {
+                    const item = document.createElement("li");
+                    item.textContent = text;
+                    list.appendChild(item);
+                });
+            }
+            publishButton.disabled = !currentPro.published && missing.length > 0;
+            publishButton.classList.toggle("opacity-40", publishButton.disabled);
+        }
+
+        publishButton.addEventListener("click", function () {
+            currentPro.published = !currentPro.published;
+            saveCurrentPro();
+            showPublish();
+        });
+
+        show();
+    </script>
+</body>
+</html>
